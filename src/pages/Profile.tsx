@@ -1,0 +1,268 @@
+import { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import Navbar from "@/components/Navbar";
+import { User, Calendar, Edit2, Save, X, FileText } from "lucide-react";
+import { getCurrentUser, getPostsByAuthor, logout, getUsers, Post } from "@/lib/storage";
+import { toast } from "sonner";
+
+const Profile = () => {
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editAmputationType, setEditAmputationType] = useState("");
+
+  useEffect(() => {
+    const user = getCurrentUser();
+    if (!user) {
+      navigate("/auth?mode=login");
+      return;
+    }
+    setCurrentUser(user);
+    setEditName(user.fullName);
+    setEditAmputationType(user.amputationType || "");
+    
+    const posts = getPostsByAuthor(user.id);
+    setUserPosts(posts);
+  }, [navigate]);
+
+  const handleLogout = () => {
+    logout();
+    setCurrentUser(null);
+    toast.success("Sesión cerrada exitosamente");
+    navigate("/");
+  };
+
+  const handleSaveProfile = () => {
+    if (!editName.trim()) {
+      toast.error("El nombre no puede estar vacío");
+      return;
+    }
+
+    if (currentUser) {
+      const users = getUsers();
+      const userIndex = users.findIndex(u => u.id === currentUser.id);
+      
+      if (userIndex !== -1) {
+        users[userIndex].fullName = editName.trim();
+        users[userIndex].amputationType = editAmputationType || undefined;
+        localStorage.setItem("users", JSON.stringify(users));
+        
+        setCurrentUser(users[userIndex]);
+        setIsEditing(false);
+        toast.success("Perfil actualizado exitosamente");
+      }
+    }
+  };
+
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      "Experiencias personales": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+      "Preguntas y respuestas": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+      "Recursos útiles": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+      "Apoyo emocional": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
+      "Tecnología y prótesis": "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+      "Otros": "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+    };
+    return colors[category] || colors["Otros"];
+  };
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen">
+        <Navbar isAuthenticated={false} />
+        <div className="container-custom py-12 text-center">
+          <p className="text-muted-foreground">Cargando perfil...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <Navbar isAuthenticated={true} onLogout={handleLogout} />
+      
+      <main className="container-custom py-8">
+        <h1 className="text-3xl font-bold mb-8">Mi Perfil</h1>
+
+        {/* Profile Info Card */}
+        <Card className="mb-8 shadow-elevated border-none">
+          <CardHeader>
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                  <User className="h-8 w-8 text-primary" aria-hidden="true" />
+                </div>
+                <div>
+                  <CardTitle className="text-2xl">{currentUser.fullName}</CardTitle>
+                  <CardDescription>@{currentUser.username}</CardDescription>
+                </div>
+              </div>
+              {!isEditing ? (
+                <Button variant="outline" onClick={() => setIsEditing(true)} aria-label="Editar perfil">
+                  <Edit2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Editar
+                </Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Button onClick={handleSaveProfile} aria-label="Guardar cambios">
+                    <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Guardar
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditName(currentUser.fullName);
+                      setEditAmputationType(currentUser.amputationType || "");
+                    }}
+                    aria-label="Cancelar edición"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {isEditing ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-name">Nombre Completo</Label>
+                  <Input
+                    id="edit-name"
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    aria-label="Editar nombre completo"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-amputation">Tipo de Amputación</Label>
+                  <Select value={editAmputationType} onValueChange={setEditAmputationType}>
+                    <SelectTrigger id="edit-amputation">
+                      <SelectValue placeholder="Selecciona una opción" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">No especificar</SelectItem>
+                      <SelectItem value="Brazo">Brazo</SelectItem>
+                      <SelectItem value="Mano">Mano</SelectItem>
+                      <SelectItem value="Pierna">Pierna</SelectItem>
+                      <SelectItem value="Pie">Pie</SelectItem>
+                      <SelectItem value="Múltiples">Múltiples</SelectItem>
+                      <SelectItem value="Prefiero no decir">Prefiero no decir</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Correo electrónico</p>
+                    <p className="font-medium">{currentUser.email}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Tipo de amputación</p>
+                    <p className="font-medium">{currentUser.amputationType || "No especificado"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                      Miembro desde
+                    </p>
+                    <p className="font-medium">
+                      {new Date(currentUser.registeredAt).toLocaleDateString('es-ES', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                      })}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                      Publicaciones
+                    </p>
+                    <p className="font-medium">{userPosts.length}</p>
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* User Posts */}
+        <Card className="shadow-medium border-none">
+          <CardHeader>
+            <CardTitle>Mis Publicaciones</CardTitle>
+            <CardDescription>
+              {userPosts.length === 0 
+                ? "Aún no has creado publicaciones" 
+                : `Has compartido ${userPosts.length} ${userPosts.length === 1 ? 'publicación' : 'publicaciones'}`
+              }
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {userPosts.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground mb-4">
+                  Comparte tu primera historia con la comunidad
+                </p>
+                <Link to="/dashboard">
+                  <Button aria-label="Ir al foro para crear publicación">
+                    Crear Publicación
+                  </Button>
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {userPosts.map((post, index) => (
+                  <div key={post.id}>
+                    {index > 0 && <Separator className="my-4" />}
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
+                            {post.category}
+                          </Badge>
+                          <h3 className="font-semibold text-lg mt-2">{post.title}</h3>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            {new Date(post.createdAt).toLocaleDateString('es-ES', { 
+                              year: 'numeric', 
+                              month: 'short', 
+                              day: 'numeric' 
+                            })}
+                          </p>
+                          <p className="text-muted-foreground mt-2 line-clamp-2">
+                            {post.content}
+                          </p>
+                        </div>
+                        <Link to={`/post/${post.id}`}>
+                          <Button variant="outline" size="sm" aria-label={`Ver publicación: ${post.title}`}>
+                            Ver
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+};
+
+export default Profile;
