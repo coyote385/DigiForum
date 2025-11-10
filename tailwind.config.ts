@@ -61,6 +61,8 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        "nav-footer": "hsl(var(--nav-footer))",
+        "button-dark": "hsl(var(--button-dark))",
       },
       borderRadius: {
         lg: "var(--radius)",

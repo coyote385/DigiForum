@@ -171,7 +171,7 @@ const Home = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-8 bg-card" role="contentinfo">
+      <footer className="border-t py-8 bg-nav-footer" role="contentinfo">
         <div className="container-custom">
           <div className="text-center text-muted-foreground">
             <p className="mb-2">

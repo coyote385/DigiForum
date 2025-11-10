@@ -18,7 +18,7 @@ const Navbar = ({ isAuthenticated, onLogout }: NavbarProps) => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b bg-card shadow-soft" role="navigation" aria-label="Navegación principal">
+    <nav className="sticky top-0 z-50 w-full border-b bg-nav-footer shadow-soft" role="navigation" aria-label="Navegación principal">
       <div className="container-custom">
         <div className="flex h-16 items-center justify-between">
           <Link 
@@ -27,7 +27,7 @@ const Navbar = ({ isAuthenticated, onLogout }: NavbarProps) => {
             aria-label="Ir a la página de inicio"
           >
             <Users className="h-6 w-6" aria-hidden="true" />
-            <span>Extremidades Conectadas</span>
+            <span className="text-foreground">Extremidades Conectadas</span>
           </Link>
 
           <div className="flex items-center gap-4">
