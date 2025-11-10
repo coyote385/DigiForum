@@ -9,61 +9,61 @@ All colors MUST be HSL.
 @layer base {
   :root {
     /* Fondo principal y texto */
-    --background: 210 25% 98%;
-    --foreground: 215 25% 20%;
+    --background: 209 79% 95%;
+    --foreground: 209 27% 25%;
 
     /* Tarjetas */
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 20%;
+    --card-foreground: 209 27% 25%;
 
     /* Popovers */
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 20%;
+    --popover-foreground: 209 27% 25%;
 
-    /* Azul esperanza - Color primario */
-    --primary: 210 70% 50%;
+    /* Color primario - #74A2CC */
+    --primary: 208 48% 63%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 210 80% 65%;
+    --primary-glow: 209 79% 74%;
 
-    /* Verde esperanza - Color secundario */
-    --secondary: 150 60% 45%;
+    /* Color secundario - #5D81A3 */
+    --secondary: 209 27% 50%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Tonos apagados */
-    --muted: 210 20% 94%;
-    --muted-foreground: 215 16% 47%;
+    /* Tonos apagados - #46617A */
+    --muted: 209 27% 90%;
+    --muted-foreground: 209 27% 38%;
 
-    /* Acentos suaves */
-    --accent: 200 80% 90%;
-    --accent-foreground: 210 70% 40%;
+    /* Acentos suaves - #89BEF0 */
+    --accent: 209 79% 85%;
+    --accent-foreground: 209 27% 38%;
 
     /* Destructivo */
     --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
 
     /* Bordes e inputs */
-    --border: 210 20% 88%;
-    --input: 210 20% 92%;
-    --ring: 210 70% 50%;
+    --border: 209 27% 85%;
+    --input: 209 27% 90%;
+    --ring: 208 48% 63%;
 
     --radius: 0.75rem;
     
     /* Colores de categorías */
     --category-experiences: 280 60% 60%;
-    --category-questions: 210 70% 50%;
+    --category-questions: 208 48% 63%;
     --category-resources: 150 60% 45%;
     --category-support: 340 65% 55%;
     --category-tech: 30 85% 55%;
-    --category-other: 220 15% 50%;
+    --category-other: 209 27% 50%;
 
     /* Gradientes */
-    --gradient-hero: linear-gradient(135deg, hsl(210 70% 50%) 0%, hsl(150 60% 45%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 25% 98%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(208 48% 63%) 0%, hsl(209 79% 74%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(209 79% 95%) 100%);
 
     /* Sombras empáticas */
-    --shadow-soft: 0 2px 8px hsl(210 20% 80% / 0.2);
-    --shadow-medium: 0 4px 16px hsl(210 20% 60% / 0.15);
-    --shadow-elevated: 0 8px 24px hsl(210 20% 50% / 0.12);
+    --shadow-soft: 0 2px 8px hsl(208 48% 63% / 0.15);
+    --shadow-medium: 0 4px 16px hsl(209 27% 50% / 0.2);
+    --shadow-elevated: 0 8px 24px hsl(209 27% 38% / 0.25);
 
     /* Transiciones suaves */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -86,34 +86,34 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 215 25% 12%;
-    --foreground: 210 25% 95%;
+    --background: 209 27% 15%;
+    --foreground: 209 79% 95%;
 
-    --card: 215 25% 15%;
-    --card-foreground: 210 25% 95%;
+    --card: 209 27% 18%;
+    --card-foreground: 209 79% 95%;
 
-    --popover: 215 25% 15%;
-    --popover-foreground: 210 25% 95%;
+    --popover: 209 27% 18%;
+    --popover-foreground: 209 79% 95%;
 
-    --primary: 210 70% 55%;
+    --primary: 208 48% 63%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 210 80% 70%;
+    --primary-glow: 209 79% 74%;
 
-    --secondary: 150 55% 50%;
+    --secondary: 209 27% 50%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 215 20% 20%;
-    --muted-foreground: 215 16% 65%;
+    --muted: 209 27% 25%;
+    --muted-foreground: 209 27% 65%;
 
-    --accent: 200 60% 25%;
-    --accent-foreground: 200 80% 90%;
+    --accent: 209 79% 30%;
+    --accent-foreground: 209 79% 90%;
 
     --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 215 20% 25%;
-    --input: 215 20% 22%;
-    --ring: 210 70% 55%;
+    --border: 209 27% 30%;
+    --input: 209 27% 25%;
+    --ring: 208 48% 63%;
 
     --sidebar-background: 215 25% 12%;
     --sidebar-foreground: 210 25% 95%;
@@ -138,7 +138,7 @@ All colors MUST be HSL.
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold;
+    @apply font-heading font-bold;
     line-height: 1.3;
   }
 
