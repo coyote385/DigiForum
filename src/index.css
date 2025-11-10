@@ -61,7 +61,7 @@ All colors MUST be HSL.
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(209 79% 95%) 100%);
     
     /* Colores específicos de componentes */
-    --nav-footer: 209 79% 74%;
+    --nav-footer: 208 48% 63%;
     --button-dark: 209 27% 25%;
 
     /* Sombras empáticas */
