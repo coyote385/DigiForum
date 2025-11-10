@@ -7,10 +7,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import Navbar from "@/components/Navbar";
-import { Users, AlertCircle, CheckCircle } from "lucide-react";
+import { Users, AlertCircle, CheckCircle, CalendarIcon } from "lucide-react";
 import { getUsers, addUser, setCurrentUser, User } from "@/lib/storage";
 import { toast } from "sonner";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const Auth = () => {
   const [searchParams] = useSearchParams();
@@ -33,6 +37,7 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [amputationType, setAmputationType] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState<Date>();
 
   useEffect(() => {
     // Verificar si ya está autenticado
@@ -111,6 +116,7 @@ const Auth = () => {
       fullName,
       password,
       amputationType: amputationType || undefined,
+      dateOfBirth: dateOfBirth ? dateOfBirth.toISOString() : undefined,
       registeredAt: new Date().toISOString(),
     };
 
@@ -125,6 +131,7 @@ const Auth = () => {
     setPassword("");
     setConfirmPassword("");
     setAmputationType("");
+    setDateOfBirth(undefined);
     
     // Cambiar a pestaña de login después de 2 segundos
     setTimeout(() => {
@@ -322,6 +329,36 @@ const Auth = () => {
                         aria-required="true"
                         autoComplete="new-password"
                       />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="date-of-birth">Fecha de Nacimiento (Opcional)</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !dateOfBirth && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dateOfBirth ? format(dateOfBirth, "PPP") : <span>Selecciona una fecha</span>}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={dateOfBirth}
+                            onSelect={setDateOfBirth}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                            className={cn("p-3 pointer-events-auto")}
+                          />
+                        </PopoverContent>
+                      </Popover>
                     </div>
                     
                     <div className="space-y-2">

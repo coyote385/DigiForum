@@ -170,6 +170,14 @@ const Profile = () => {
                     <p className="text-sm text-muted-foreground mb-1">Correo electrónico</p>
                     <p className="font-medium">{currentUser.email}</p>
                   </div>
+                  {currentUser.dateOfBirth && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Edad</p>
+                      <p className="font-medium">
+                        {Math.floor((new Date().getTime() - new Date(currentUser.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24 * 365.25))} años
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Tipo de amputación</p>
                     <p className="font-medium">{currentUser.amputationType || "No especificado"}</p>
