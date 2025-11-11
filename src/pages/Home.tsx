@@ -33,13 +33,13 @@ const Home = () => {
       <Navbar isAuthenticated={false} />
       
       {/* Hero Section */}
-      <section className="gradient-hero py-20 text-white" role="banner">
+      <section className="gradient-hero py-12 sm:py-16 md:py-20 text-white px-4" role="banner">
         <div className="container-custom">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="mb-6 text-4xl font-bold sm:text-5xl lg:text-6xl">
+            <h1 className="mb-4 sm:mb-6 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold">
               Aquí tu historia tiene voz
             </h1>
-            <p className="mb-8 text-xl sm:text-2xl opacity-95">
+            <p className="mb-6 sm:mb-8 text-lg sm:text-xl md:text-2xl opacity-95">
               Conecta, comparte y crece con otros que entienden tu camino
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
@@ -60,17 +60,17 @@ const Home = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-muted/30" aria-labelledby="features-heading">
+      <section className="py-12 sm:py-16 bg-muted/30 px-4" aria-labelledby="features-heading">
         <div className="container-custom">
           <h2 id="features-heading" className="sr-only">Características de nuestra comunidad</h2>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <Heart className="h-12 w-12 text-primary mb-4" aria-hidden="true" />
-                <CardTitle>Apoyo Mutuo</CardTitle>
+                <Heart className="h-10 w-10 sm:h-12 sm:w-12 text-primary mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Apoyo Mutuo</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Una comunidad empática donde cada experiencia suma y cada voz importa.
                 </p>
               </CardContent>
@@ -78,11 +78,11 @@ const Home = () => {
 
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <Users className="h-12 w-12 text-secondary mb-4" aria-hidden="true" />
-                <CardTitle>Conexión Real</CardTitle>
+                <Users className="h-10 w-10 sm:h-12 sm:w-12 text-secondary mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Conexión Real</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Comparte con personas que realmente comprenden tu situación y desafíos.
                 </p>
               </CardContent>
@@ -90,11 +90,11 @@ const Home = () => {
 
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <MessageCircle className="h-12 w-12 text-accent-foreground mb-4" aria-hidden="true" />
-                <CardTitle>Intercambio de Recursos</CardTitle>
+                <MessageCircle className="h-10 w-10 sm:h-12 sm:w-12 text-accent-foreground mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Intercambio de Recursos</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Accede a información, consejos y recursos compartidos por la comunidad.
                 </p>
               </CardContent>
@@ -104,20 +104,20 @@ const Home = () => {
       </section>
 
       {/* Recent Posts Section */}
-      <section className="py-16" aria-labelledby="recent-posts-heading">
+      <section className="py-12 sm:py-16 px-4" aria-labelledby="recent-posts-heading">
         <div className="container-custom">
-          <h2 id="recent-posts-heading" className="mb-8 text-3xl font-bold text-center">
+          <h2 id="recent-posts-heading" className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold text-center">
             Publicaciones Recientes
           </h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 mb-6 sm:mb-8">
             {recentPosts.map((post) => (
               <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none">
                 <CardHeader>
                   <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
                     {post.category}
                   </Badge>
-                  <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="mt-3 line-clamp-2 text-lg sm:text-xl">{post.title}</CardTitle>
+                  <CardDescription className="text-xs sm:text-sm">
                     Por {post.authorName} · {new Date(post.createdAt).toLocaleDateString('es-ES', { 
                       year: 'numeric', 
                       month: 'long', 
@@ -126,13 +126,13 @@ const Home = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground line-clamp-3">
+                  <p className="text-sm sm:text-base text-muted-foreground line-clamp-3">
                     {post.content.substring(0, 120)}...
                   </p>
                 </CardContent>
                 <CardFooter>
                   <Link to="/auth?mode=login" className="w-full">
-                    <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
+                    <Button variant="ghost" className="w-full text-sm sm:text-base" aria-label={`Leer más sobre ${post.title}`}>
                       Leer Más
                       <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -143,7 +143,7 @@ const Home = () => {
           </div>
           <div className="text-center">
             <Link to="/auth?mode=register">
-              <Button size="lg" aria-label="Únete para ver todas las publicaciones">
+              <Button size="lg" className="w-full sm:w-auto" aria-label="Únete para ver todas las publicaciones">
                 Únete para Ver Más
               </Button>
             </Link>
@@ -152,17 +152,17 @@ const Home = () => {
       </section>
 
       {/* About Section */}
-      <section className="py-16 bg-muted/30" aria-labelledby="about-heading">
+      <section className="py-12 sm:py-16 bg-muted/30 px-4" aria-labelledby="about-heading">
         <div className="container-custom">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 id="about-heading" className="mb-6 text-3xl font-bold">
+            <h2 id="about-heading" className="mb-4 sm:mb-6 text-2xl sm:text-3xl font-bold">
               Sobre Nosotros
             </h2>
-            <p className="text-lg text-muted-foreground mb-4">
+            <p className="text-base sm:text-lg text-muted-foreground mb-3 sm:mb-4">
               <strong>Extremidades Conectadas</strong> es un espacio seguro creado para personas que viven con 
               ausencia de extremidades. Aquí encontrarás apoyo, comprensión y recursos valiosos.
             </p>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base sm:text-lg text-muted-foreground">
               Nuestra misión es construir una comunidad donde cada persona pueda compartir su historia, 
               aprender de otros y encontrar el apoyo que necesita en cada etapa de su camino.
             </p>
@@ -171,13 +171,13 @@ const Home = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-8 bg-nav-footer" role="contentinfo">
+      <footer className="border-t py-6 sm:py-8 bg-nav-footer px-4" role="contentinfo">
         <div className="container-custom">
           <div className="text-center text-muted-foreground">
-            <p className="mb-2">
+            <p className="mb-2 text-sm sm:text-base">
               © 2024 Extremidades Conectadas. Un espacio de apoyo y conexión.
             </p>
-            <p className="text-sm">
+            <p className="text-xs sm:text-sm">
               Hecho con{" "}
               <Heart className="inline h-4 w-4 text-destructive" aria-label="amor" />{" "}
               para nuestra comunidad

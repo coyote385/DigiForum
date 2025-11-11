@@ -144,20 +144,20 @@ const Auth = () => {
     <div className="min-h-screen bg-background">
       <Navbar isAuthenticated={false} />
       
-      <main className="container-custom py-12">
+      <main className="container-custom py-8 sm:py-12 px-4">
         <div className="mx-auto max-w-md">
-          <div className="mb-8 text-center">
-            <Users className="mx-auto h-16 w-16 text-primary mb-4" aria-hidden="true" />
-            <h1 className="text-3xl font-bold mb-2">Extremidades Conectadas</h1>
-            <p className="text-muted-foreground">
+          <div className="mb-6 sm:mb-8 text-center">
+            <Users className="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-primary mb-3 sm:mb-4" aria-hidden="true" />
+            <h1 className="text-2xl sm:text-3xl font-bold mb-2">Extremidades Conectadas</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
               {mode === "login" ? "Inicia sesión en tu cuenta" : "Crea tu cuenta y únete a la comunidad"}
             </p>
           </div>
 
           <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "register")} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="login">Iniciar Sesión</TabsTrigger>
-              <TabsTrigger value="register">Crear Cuenta</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-6">
+              <TabsTrigger value="login" className="text-sm sm:text-base">Iniciar Sesión</TabsTrigger>
+              <TabsTrigger value="register" className="text-sm sm:text-base">Crear Cuenta</TabsTrigger>
             </TabsList>
 
             {/* Login Tab */}
@@ -165,8 +165,8 @@ const Auth = () => {
               <Card className="shadow-medium border-none">
                 <form onSubmit={handleLogin}>
                   <CardHeader>
-                    <CardTitle>Iniciar Sesión</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="text-xl sm:text-2xl">Iniciar Sesión</CardTitle>
+                    <CardDescription className="text-sm sm:text-base">
                       Ingresa con tu correo o nombre de usuario
                     </CardDescription>
                   </CardHeader>
@@ -219,8 +219,8 @@ const Auth = () => {
                       </Label>
                     </div>
                   </CardContent>
-                  <CardFooter className="flex flex-col gap-4">
-                    <Button type="submit" className="w-full" size="lg">
+                  <CardFooter className="flex flex-col gap-3 sm:gap-4">
+                    <Button type="submit" className="w-full text-sm sm:text-base" size="lg">
                       Iniciar Sesión
                     </Button>
                     <Button 
@@ -241,8 +241,8 @@ const Auth = () => {
               <Card className="shadow-medium border-none">
                 <form onSubmit={handleRegister}>
                   <CardHeader>
-                    <CardTitle>Crear Cuenta</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="text-xl sm:text-2xl">Crear Cuenta</CardTitle>
+                    <CardDescription className="text-sm sm:text-base">
                       Únete a nuestra comunidad de apoyo
                     </CardDescription>
                   </CardHeader>
@@ -379,7 +379,7 @@ const Auth = () => {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button type="submit" className="w-full" size="lg">
+                    <Button type="submit" className="w-full text-sm sm:text-base" size="lg">
                       Crear Cuenta
                     </Button>
                   </CardFooter>
