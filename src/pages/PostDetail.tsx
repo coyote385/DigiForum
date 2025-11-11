@@ -106,22 +106,22 @@ const PostDetail = () => {
     <div className="min-h-screen">
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
-      <main className="container-custom py-6 sm:py-8 px-4">
+      <main className="container-custom py-8">
         <Link to="/dashboard">
-          <Button variant="ghost" className="mb-4 sm:mb-6 text-sm sm:text-base" aria-label="Volver al foro">
+          <Button variant="ghost" className="mb-6" aria-label="Volver al foro">
             <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
             Volver al Foro
           </Button>
         </Link>
 
         {/* Post Content */}
-        <Card className="mb-6 sm:mb-8 shadow-elevated border-none">
+        <Card className="mb-8 shadow-elevated border-none">
           <CardHeader>
             <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
               {post.category}
             </Badge>
-            <CardTitle className="mt-3 sm:mt-4 text-2xl sm:text-3xl">{post.title}</CardTitle>
-            <CardDescription className="flex flex-wrap items-center gap-2 text-sm sm:text-base mt-2">
+            <CardTitle className="mt-4 text-3xl">{post.title}</CardTitle>
+            <CardDescription className="flex flex-wrap items-center gap-2 text-base mt-2">
               <span>Por <strong>{post.authorName}</strong></span>
               <span>·</span>
               <span className="flex items-center gap-1">
@@ -137,8 +137,8 @@ const PostDetail = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="prose prose-sm sm:prose-base lg:prose-lg max-w-none dark:prose-invert">
-              <p className="whitespace-pre-wrap text-foreground leading-relaxed text-sm sm:text-base">
+            <div className="prose prose-lg max-w-none dark:prose-invert">
+              <p className="whitespace-pre-wrap text-foreground leading-relaxed">
                 {post.content}
               </p>
             </div>
@@ -148,15 +148,15 @@ const PostDetail = () => {
         {/* Comments Section */}
         <Card className="shadow-medium border-none">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl md:text-2xl">
-              <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            <CardTitle className="flex items-center gap-2">
+              <MessageSquare className="h-5 w-5" aria-hidden="true" />
               Comentarios ({comments.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-6">
+          <CardContent className="space-y-6">
             {/* Add Comment Form */}
             <form onSubmit={handleAddComment} className="space-y-3">
-              <Label htmlFor="new-comment" className="text-sm sm:text-base font-semibold">
+              <Label htmlFor="new-comment" className="text-base font-semibold">
                 Agregar un comentario
               </Label>
               <Textarea
@@ -165,10 +165,10 @@ const PostDetail = () => {
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 rows={4}
-                className="resize-none text-sm sm:text-base"
+                className="resize-none"
                 aria-label="Escribe tu comentario"
               />
-              <Button type="submit" aria-label="Enviar comentario" className="w-full sm:w-auto text-sm sm:text-base">
+              <Button type="submit" aria-label="Enviar comentario">
                 <Send className="mr-2 h-4 w-4" aria-hidden="true" />
                 Comentar
               </Button>
@@ -177,16 +177,16 @@ const PostDetail = () => {
             <Separator />
 
             {/* Comments List */}
-            <div className="space-y-4 sm:space-y-6">
+            <div className="space-y-6">
               {comments.length === 0 ? (
-                <p className="text-center text-sm sm:text-base text-muted-foreground py-6 sm:py-8">
+                <p className="text-center text-muted-foreground py-8">
                   No hay comentarios aún. ¡Sé el primero en comentar!
                 </p>
               ) : (
                 comments.map((comment) => (
-                  <div key={comment.id} className="border-l-2 border-primary/30 pl-3 sm:pl-4 py-2">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 mb-2">
-                      <span className="font-semibold text-xs sm:text-sm">{comment.authorName}</span>
+                  <div key={comment.id} className="border-l-2 border-primary/30 pl-4 py-2">
+                    <div className="flex items-baseline gap-2 mb-2">
+                      <span className="font-semibold text-sm">{comment.authorName}</span>
                       <span className="text-xs text-muted-foreground">
                         {new Date(comment.createdAt).toLocaleDateString('es-ES', { 
                           year: 'numeric', 
@@ -197,7 +197,7 @@ const PostDetail = () => {
                         })}
                       </span>
                     </div>
-                    <p className="text-sm sm:text-base text-foreground whitespace-pre-wrap">
+                    <p className="text-foreground whitespace-pre-wrap">
                       {comment.content}
                     </p>
                   </div>

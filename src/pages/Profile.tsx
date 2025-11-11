@@ -136,15 +136,15 @@ const Profile = () => {
     <div className="min-h-screen">
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
-      <main className="container-custom py-6 sm:py-8 px-4">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Mi Perfil</h1>
+      <main className="container-custom py-8">
+        <h1 className="text-3xl font-bold mb-8">Mi Perfil</h1>
 
         {/* Profile Info Card */}
-        <Card className="mb-6 sm:mb-8 shadow-elevated border-none">
+        <Card className="mb-8 shadow-elevated border-none">
           <CardHeader>
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
                   {currentUser.profilePhoto ? (
                     <img 
                       src={currentUser.profilePhoto} 
@@ -152,22 +152,22 @@ const Profile = () => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User className="h-6 w-6 sm:h-8 sm:w-8 text-primary" aria-hidden="true" />
+                    <User className="h-8 w-8 text-primary" aria-hidden="true" />
                   )}
                 </div>
                 <div>
-                  <CardTitle className="text-xl sm:text-2xl">{currentUser.fullName}</CardTitle>
-                  <CardDescription className="text-sm sm:text-base">@{currentUser.username}</CardDescription>
+                  <CardTitle className="text-2xl">{currentUser.fullName}</CardTitle>
+                  <CardDescription>@{currentUser.username}</CardDescription>
                 </div>
               </div>
               {!isEditing ? (
-                <Button variant="outline" onClick={() => setIsEditing(true)} aria-label="Editar perfil" className="w-full sm:w-auto text-sm sm:text-base">
+                <Button variant="outline" onClick={() => setIsEditing(true)} aria-label="Editar perfil">
                   <Edit2 className="mr-2 h-4 w-4" aria-hidden="true" />
                   Editar
                 </Button>
               ) : (
-                <div className="flex gap-2 w-full sm:w-auto">
-                  <Button onClick={handleSaveProfile} aria-label="Guardar cambios" className="flex-1 sm:flex-initial text-sm sm:text-base">
+                <div className="flex gap-2">
+                  <Button onClick={handleSaveProfile} aria-label="Guardar cambios">
                     <Save className="mr-2 h-4 w-4" aria-hidden="true" />
                     Guardar
                   </Button>
@@ -184,7 +184,6 @@ const Profile = () => {
                       setConfirmNewPassword("");
                     }}
                     aria-label="Cancelar edición"
-                    className="text-sm sm:text-base"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -269,7 +268,7 @@ const Profile = () => {
                 <Separator className="my-4" />
                 
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-base sm:text-lg">Cambiar Contraseña</h3>
+                  <h3 className="font-semibold">Cambiar Contraseña</h3>
                   <div className="space-y-2">
                     <Label htmlFor="current-password">Contraseña Actual</Label>
                     <Input
@@ -304,29 +303,29 @@ const Profile = () => {
               </>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs sm:text-sm text-muted-foreground mb-1">Correo electrónico</p>
-                    <p className="font-medium text-sm sm:text-base">{currentUser.email}</p>
+                    <p className="text-sm text-muted-foreground mb-1">Correo electrónico</p>
+                    <p className="font-medium">{currentUser.email}</p>
                   </div>
                   {currentUser.dateOfBirth && (
                     <div>
-                      <p className="text-xs sm:text-sm text-muted-foreground mb-1">Edad</p>
-                      <p className="font-medium text-sm sm:text-base">
+                      <p className="text-sm text-muted-foreground mb-1">Edad</p>
+                      <p className="font-medium">
                         {Math.floor((new Date().getTime() - new Date(currentUser.dateOfBirth).getTime()) / (1000 * 60 * 60 * 24 * 365.25))} años
                       </p>
                     </div>
                   )}
                   <div>
-                    <p className="text-xs sm:text-sm text-muted-foreground mb-1">Tipo de amputación</p>
-                    <p className="font-medium text-sm sm:text-base">{currentUser.amputationType || "No especificado"}</p>
+                    <p className="text-sm text-muted-foreground mb-1">Tipo de amputación</p>
+                    <p className="font-medium">{currentUser.amputationType || "No especificado"}</p>
                   </div>
                   <div>
-                    <p className="text-xs sm:text-sm text-muted-foreground mb-1 flex items-center gap-1">
-                      <Calendar className="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true" />
+                    <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
                       Miembro desde
                     </p>
-                    <p className="font-medium text-sm sm:text-base">
+                    <p className="font-medium">
                       {new Date(currentUser.registeredAt).toLocaleDateString('es-ES', { 
                         year: 'numeric', 
                         month: 'long', 
@@ -335,11 +334,11 @@ const Profile = () => {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs sm:text-sm text-muted-foreground mb-1 flex items-center gap-1">
-                      <FileText className="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true" />
+                    <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
                       Publicaciones
                     </p>
-                    <p className="font-medium text-sm sm:text-base">{userPosts.length}</p>
+                    <p className="font-medium">{userPosts.length}</p>
                   </div>
                 </div>
               </>
@@ -350,8 +349,8 @@ const Profile = () => {
         {/* User Posts */}
         <Card className="shadow-medium border-none">
           <CardHeader>
-            <CardTitle className="text-xl sm:text-2xl">Mis Publicaciones</CardTitle>
-            <CardDescription className="text-sm sm:text-base">
+            <CardTitle>Mis Publicaciones</CardTitle>
+            <CardDescription>
               {userPosts.length === 0 
                 ? "Aún no has creado publicaciones" 
                 : `Has compartido ${userPosts.length} ${userPosts.length === 1 ? 'publicación' : 'publicaciones'}`
@@ -360,12 +359,12 @@ const Profile = () => {
           </CardHeader>
           <CardContent>
             {userPosts.length === 0 ? (
-              <div className="text-center py-8 sm:py-12">
-                <p className="text-sm sm:text-base text-muted-foreground mb-4">
+              <div className="text-center py-12">
+                <p className="text-muted-foreground mb-4">
                   Comparte tu primera historia con la comunidad
                 </p>
                 <Link to="/dashboard">
-                  <Button aria-label="Ir al foro para crear publicación" className="w-full sm:w-auto">
+                  <Button aria-label="Ir al foro para crear publicación">
                     Crear Publicación
                   </Button>
                 </Link>
@@ -376,13 +375,13 @@ const Profile = () => {
                   <div key={post.id}>
                     {index > 0 && <Separator className="my-4" />}
                     <div className="space-y-2">
-                      <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4">
-                        <div className="flex-1 w-full">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
                           <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
                             {post.category}
                           </Badge>
-                          <h3 className="font-semibold text-base sm:text-lg mt-2">{post.title}</h3>
-                          <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                          <h3 className="font-semibold text-lg mt-2">{post.title}</h3>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                             <Calendar className="h-3 w-3" aria-hidden="true" />
                             {new Date(post.createdAt).toLocaleDateString('es-ES', { 
                               year: 'numeric', 
@@ -390,12 +389,12 @@ const Profile = () => {
                               day: 'numeric' 
                             })}
                           </p>
-                          <p className="text-sm sm:text-base text-muted-foreground mt-2 line-clamp-2">
+                          <p className="text-muted-foreground mt-2 line-clamp-2">
                             {post.content}
                           </p>
                         </div>
-                        <Link to={`/post/${post.id}`} className="w-full sm:w-auto">
-                          <Button variant="outline" size="sm" aria-label={`Ver publicación: ${post.title}`} className="w-full sm:w-auto">
+                        <Link to={`/post/${post.id}`}>
+                          <Button variant="outline" size="sm" aria-label={`Ver publicación: ${post.title}`}>
                             Ver
                           </Button>
                         </Link>
