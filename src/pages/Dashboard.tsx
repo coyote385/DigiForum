@@ -17,6 +17,7 @@ const Dashboard = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const [selectedCategory, setSelectedCategory] = useState<string>("Todas");
   
   // Form state
   const [title, setTitle] = useState("");
@@ -97,24 +98,24 @@ const Dashboard = () => {
     <div className="min-h-screen">
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
-      <main className="container-custom py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
-          <p className="text-muted-foreground">
+      <main className="container-custom py-4 sm:py-6 md:py-8 px-4">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Foro de la Comunidad</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Bienvenido/a de nuevo, {currentUser?.fullName}
           </p>
         </div>
 
         {/* Create Post Section */}
-        <Card className="mb-8 shadow-medium border-none">
+        <Card className="mb-6 md:mb-8 shadow-medium border-none">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
                 <PenSquare className="h-5 w-5" aria-hidden="true" />
                 Crear Nueva Publicación
               </CardTitle>
               {!isCreating && (
-                <Button onClick={() => setIsCreating(true)} aria-label="Comenzar a crear publicación">
+                <Button onClick={() => setIsCreating(true)} aria-label="Comenzar a crear publicación" className="w-full sm:w-auto">
                   Comenzar
                 </Button>
               )}
@@ -168,8 +169,8 @@ const Dashboard = () => {
                   />
                 </div>
               </CardContent>
-              <CardFooter className="flex gap-2">
-                <Button type="submit" aria-label="Publicar nueva entrada">
+              <CardFooter className="flex flex-col sm:flex-row gap-2">
+                <Button type="submit" aria-label="Publicar nueva entrada" className="w-full sm:w-auto">
                   Publicar
                 </Button>
                 <Button 
@@ -182,6 +183,7 @@ const Dashboard = () => {
                     setContent("");
                   }}
                   aria-label="Cancelar creación de publicación"
+                  className="w-full sm:w-auto"
                 >
                   Cancelar
                 </Button>
@@ -192,27 +194,49 @@ const Dashboard = () => {
 
         {/* Posts List */}
         <div>
-          <h2 className="text-2xl font-bold mb-6">Todas las Publicaciones</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.length === 0 ? (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold">Todas las Publicaciones</h2>
+            <div className="w-full sm:w-64">
+              <Label htmlFor="category-filter" className="sr-only">Filtrar por categoría</Label>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger id="category-filter" className="w-full">
+                  <SelectValue placeholder="Filtrar por categoría" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Todas">Todas las categorías</SelectItem>
+                  <SelectItem value="Experiencias personales">Experiencias personales</SelectItem>
+                  <SelectItem value="Preguntas y respuestas">Preguntas y respuestas</SelectItem>
+                  <SelectItem value="Recursos útiles">Recursos útiles</SelectItem>
+                  <SelectItem value="Apoyo emocional">Apoyo emocional</SelectItem>
+                  <SelectItem value="Tecnología y prótesis">Tecnología y prótesis</SelectItem>
+                  <SelectItem value="Otros">Otros</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.filter(post => selectedCategory === "Todas" || post.category === selectedCategory).length === 0 ? (
               <Card className="md:col-span-2 lg:col-span-3 shadow-soft border-none">
                 <CardContent className="py-12 text-center">
-                  <p className="text-muted-foreground">
-                    No hay publicaciones aún. ¡Sé el primero en compartir!
+                  <p className="text-sm sm:text-base text-muted-foreground">
+                    {selectedCategory === "Todas" 
+                      ? "No hay publicaciones aún. ¡Sé el primero en compartir!"
+                      : `No hay publicaciones en la categoría "${selectedCategory}".`
+                    }
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              posts.map((post) => (
-                <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none">
+              posts.filter(post => selectedCategory === "Todas" || post.category === selectedCategory).map((post) => (
+                <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none flex flex-col">
                   <CardHeader>
                     <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
                       {post.category}
                     </Badge>
-                    <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-2">
+                    <CardTitle className="mt-3 line-clamp-2 text-lg sm:text-xl">{post.title}</CardTitle>
+                    <CardDescription className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs sm:text-sm">
                       <span>Por {post.authorName}</span>
-                      <span>·</span>
+                      <span className="hidden sm:inline">·</span>
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" aria-hidden="true" />
                         {new Date(post.createdAt).toLocaleDateString('es-ES', { 
@@ -223,14 +247,14 @@ const Dashboard = () => {
                       </span>
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground line-clamp-3">
+                  <CardContent className="flex-1">
+                    <p className="text-sm sm:text-base text-muted-foreground line-clamp-3">
                       {post.content}
                     </p>
                   </CardContent>
                   <CardFooter>
                     <Link to={`/post/${post.id}`} className="w-full">
-                      <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
+                      <Button variant="ghost" className="w-full text-sm sm:text-base" aria-label={`Leer más sobre ${post.title}`}>
                         Leer Más
                         <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                       </Button>
