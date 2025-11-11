@@ -7,6 +7,7 @@ export interface User {
   password: string;
   amputationType?: string;
   dateOfBirth?: string;
+  profilePhoto?: string;
   registeredAt: string;
 }
 

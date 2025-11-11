@@ -7,10 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import Navbar from "@/components/Navbar";
-import { User, Calendar, Edit2, Save, X, FileText } from "lucide-react";
+import { User, Calendar, Edit2, Save, X, FileText, CalendarIcon } from "lucide-react";
 import { getCurrentUser, getPostsByAuthor, logout, getUsers, Post } from "@/lib/storage";
 import { toast } from "sonner";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -19,6 +23,11 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editAmputationType, setEditAmputationType] = useState("");
+  const [editDateOfBirth, setEditDateOfBirth] = useState<Date | undefined>();
+  const [editProfilePhoto, setEditProfilePhoto] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   useEffect(() => {
     const user = getCurrentUser();
@@ -29,6 +38,8 @@ const Profile = () => {
     setCurrentUser(user);
     setEditName(user.fullName);
     setEditAmputationType(user.amputationType || "");
+    setEditDateOfBirth(user.dateOfBirth ? new Date(user.dateOfBirth) : undefined);
+    setEditProfilePhoto(user.profilePhoto || "");
     
     const posts = getPostsByAuthor(user.id);
     setUserPosts(posts);
@@ -47,6 +58,30 @@ const Profile = () => {
       return;
     }
 
+    // Validar contraseña si se está intentando cambiar
+    if (currentPassword || newPassword || confirmNewPassword) {
+      if (!currentPassword) {
+        toast.error("Debes ingresar tu contraseña actual");
+        return;
+      }
+      if (!newPassword) {
+        toast.error("Debes ingresar una nueva contraseña");
+        return;
+      }
+      if (newPassword.length < 6) {
+        toast.error("La nueva contraseña debe tener al menos 6 caracteres");
+        return;
+      }
+      if (newPassword !== confirmNewPassword) {
+        toast.error("Las contraseñas no coinciden");
+        return;
+      }
+      if (currentUser && currentPassword !== currentUser.password) {
+        toast.error("La contraseña actual es incorrecta");
+        return;
+      }
+    }
+
     if (currentUser) {
       const users = getUsers();
       const userIndex = users.findIndex(u => u.id === currentUser.id);
@@ -54,10 +89,21 @@ const Profile = () => {
       if (userIndex !== -1) {
         users[userIndex].fullName = editName.trim();
         users[userIndex].amputationType = editAmputationType || undefined;
+        users[userIndex].dateOfBirth = editDateOfBirth ? editDateOfBirth.toISOString() : undefined;
+        users[userIndex].profilePhoto = editProfilePhoto.trim() || undefined;
+        
+        // Actualizar contraseña si se proporcionó una nueva
+        if (newPassword) {
+          users[userIndex].password = newPassword;
+        }
+        
         localStorage.setItem("users", JSON.stringify(users));
         
         setCurrentUser(users[userIndex]);
         setIsEditing(false);
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmNewPassword("");
         toast.success("Perfil actualizado exitosamente");
       }
     }
@@ -98,8 +144,16 @@ const Profile = () => {
           <CardHeader>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="h-8 w-8 text-primary" aria-hidden="true" />
+                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+                  {currentUser.profilePhoto ? (
+                    <img 
+                      src={currentUser.profilePhoto} 
+                      alt={`Foto de perfil de ${currentUser.fullName}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-8 w-8 text-primary" aria-hidden="true" />
+                  )}
                 </div>
                 <div>
                   <CardTitle className="text-2xl">{currentUser.fullName}</CardTitle>
@@ -123,6 +177,11 @@ const Profile = () => {
                       setIsEditing(false);
                       setEditName(currentUser.fullName);
                       setEditAmputationType(currentUser.amputationType || "");
+                      setEditDateOfBirth(currentUser.dateOfBirth ? new Date(currentUser.dateOfBirth) : undefined);
+                      setEditProfilePhoto(currentUser.profilePhoto || "");
+                      setCurrentPassword("");
+                      setNewPassword("");
+                      setConfirmNewPassword("");
                     }}
                     aria-label="Cancelar edición"
                   >
@@ -136,6 +195,18 @@ const Profile = () => {
             {isEditing ? (
               <>
                 <div className="space-y-2">
+                  <Label htmlFor="edit-profile-photo">URL de Foto de Perfil</Label>
+                  <Input
+                    id="edit-profile-photo"
+                    type="url"
+                    placeholder="https://ejemplo.com/foto.jpg"
+                    value={editProfilePhoto}
+                    onChange={(e) => setEditProfilePhoto(e.target.value)}
+                    aria-label="URL de foto de perfil"
+                  />
+                </div>
+                
+                <div className="space-y-2">
                   <Label htmlFor="edit-name">Nombre Completo</Label>
                   <Input
                     id="edit-name"
@@ -145,6 +216,37 @@ const Profile = () => {
                     aria-label="Editar nombre completo"
                   />
                 </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="edit-date-of-birth">Fecha de Nacimiento</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !editDateOfBirth && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {editDateOfBirth ? format(editDateOfBirth, "PPP") : <span>Selecciona una fecha</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={editDateOfBirth}
+                        onSelect={setEditDateOfBirth}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1900-01-01")
+                        }
+                        initialFocus
+                        className={cn("p-3 pointer-events-auto")}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                
                 <div className="space-y-2">
                   <Label htmlFor="edit-amputation">Tipo de Amputación</Label>
                   <Select value={editAmputationType} onValueChange={setEditAmputationType}>
@@ -161,6 +263,42 @@ const Profile = () => {
                       <SelectItem value="Prefiero no decir">Prefiero no decir</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+                
+                <Separator className="my-4" />
+                
+                <div className="space-y-4">
+                  <h3 className="font-semibold">Cambiar Contraseña</h3>
+                  <div className="space-y-2">
+                    <Label htmlFor="current-password">Contraseña Actual</Label>
+                    <Input
+                      id="current-password"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      aria-label="Contraseña actual"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-password">Nueva Contraseña</Label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      aria-label="Nueva contraseña"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm-new-password">Confirmar Nueva Contraseña</Label>
+                    <Input
+                      id="confirm-new-password"
+                      type="password"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      aria-label="Confirmar nueva contraseña"
+                    />
+                  </div>
                 </div>
               </>
             ) : (
