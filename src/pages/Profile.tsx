@@ -28,6 +28,7 @@ const Profile = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [photoPreview, setPhotoPreview] = useState<string>("");
 
   useEffect(() => {
     const user = getCurrentUser();
@@ -40,10 +41,29 @@ const Profile = () => {
     setEditAmputationType(user.amputationType || "");
     setEditDateOfBirth(user.dateOfBirth ? new Date(user.dateOfBirth) : undefined);
     setEditProfilePhoto(user.profilePhoto || "");
+    setPhotoPreview(user.profilePhoto || "");
     
     const posts = getPostsByAuthor(user.id);
     setUserPosts(posts);
   }, [navigate]);
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("La imagen debe ser menor a 5MB");
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        setEditProfilePhoto(result);
+        setPhotoPreview(result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -179,6 +199,7 @@ const Profile = () => {
                       setEditAmputationType(currentUser.amputationType || "");
                       setEditDateOfBirth(currentUser.dateOfBirth ? new Date(currentUser.dateOfBirth) : undefined);
                       setEditProfilePhoto(currentUser.profilePhoto || "");
+                      setPhotoPreview(currentUser.profilePhoto || "");
                       setCurrentPassword("");
                       setNewPassword("");
                       setConfirmNewPassword("");
@@ -195,15 +216,31 @@ const Profile = () => {
             {isEditing ? (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-profile-photo">URL de Foto de Perfil</Label>
-                  <Input
-                    id="edit-profile-photo"
-                    type="url"
-                    placeholder="https://ejemplo.com/foto.jpg"
-                    value={editProfilePhoto}
-                    onChange={(e) => setEditProfilePhoto(e.target.value)}
-                    aria-label="URL de foto de perfil"
-                  />
+                  <Label htmlFor="edit-profile-photo">Foto de Perfil</Label>
+                  <div className="flex items-center gap-4">
+                    {photoPreview && (
+                      <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-border">
+                        <img 
+                          src={photoPreview} 
+                          alt="Vista previa"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <Input
+                        id="edit-profile-photo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/jpg"
+                        onChange={handlePhotoChange}
+                        aria-label="Subir foto de perfil"
+                        className="cursor-pointer"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Formatos: JPG, PNG, WEBP. Máximo 5MB
+                      </p>
+                    </div>
+                  </div>
                 </div>
                 
                 <div className="space-y-2">
@@ -240,6 +277,9 @@ const Profile = () => {
                         disabled={(date) =>
                           date > new Date() || date < new Date("1900-01-01")
                         }
+                        captionLayout="dropdown-buttons"
+                        fromYear={1900}
+                        toYear={new Date().getFullYear()}
                         initialFocus
                         className={cn("p-3 pointer-events-auto")}
                       />
