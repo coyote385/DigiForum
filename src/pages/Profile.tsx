@@ -88,7 +88,7 @@ const Profile = () => {
       
       if (userIndex !== -1) {
         users[userIndex].fullName = editName.trim();
-        users[userIndex].amputationType = editAmputationType || undefined;
+        users[userIndex].amputationType = editAmputationType === "no_especificar" ? undefined : editAmputationType || undefined;
         users[userIndex].dateOfBirth = editDateOfBirth ? editDateOfBirth.toISOString() : undefined;
         users[userIndex].profilePhoto = editProfilePhoto.trim() || undefined;
         
@@ -254,7 +254,7 @@ const Profile = () => {
                       <SelectValue placeholder="Selecciona una opción" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No especificar</SelectItem>
+                      <SelectItem value="no_especificar">No especificar</SelectItem>
                       <SelectItem value="Brazo">Brazo</SelectItem>
                       <SelectItem value="Mano">Mano</SelectItem>
                       <SelectItem value="Pierna">Pierna</SelectItem>
