@@ -15,6 +15,8 @@ import { toast } from "sonner";
 const Dashboard = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   
@@ -36,7 +38,23 @@ const Dashboard = () => {
   const loadPosts = () => {
     const allPosts = getPosts();
     setPosts(allPosts);
+    setFilteredPosts(allPosts);
   };
+
+  useEffect(() => {
+    if (searchQuery.trim() === "") {
+      setFilteredPosts(posts);
+    } else {
+      const query = searchQuery.toLowerCase();
+      const filtered = posts.filter(post => 
+        post.title.toLowerCase().includes(query) ||
+        post.content.toLowerCase().includes(query) ||
+        post.category.toLowerCase().includes(query) ||
+        post.authorName.toLowerCase().includes(query)
+      );
+      setFilteredPosts(filtered);
+    }
+  }, [searchQuery, posts]);
 
   const handleLogout = () => {
     logout();
@@ -97,7 +115,7 @@ const Dashboard = () => {
     <div className="min-h-screen">
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
-      <main className="container-custom py-8">
+      <main className="container-custom py-8" role="main">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
           <p className="text-muted-foreground">
@@ -105,8 +123,22 @@ const Dashboard = () => {
           </p>
         </div>
 
+        {/* Search Section */}
+        <div className="mb-6">
+          <Label htmlFor="search-posts" className="sr-only">Buscar publicaciones</Label>
+          <Input
+            id="search-posts"
+            type="search"
+            placeholder="Buscar por título, contenido, categoría o autor..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-2xl"
+            aria-label="Buscar publicaciones en el foro"
+          />
+        </div>
+
         {/* Create Post Section */}
-        <Card className="mb-8 shadow-medium border-none">
+        <Card className="mb-8 shadow-medium border-none" role="region" aria-label="Crear nueva publicación">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
@@ -191,55 +223,79 @@ const Dashboard = () => {
         </Card>
 
         {/* Posts List */}
-        <div>
-          <h2 className="text-2xl font-bold mb-6">Todas las Publicaciones</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.length === 0 ? (
-              <Card className="md:col-span-2 lg:col-span-3 shadow-soft border-none">
-                <CardContent className="py-12 text-center">
+        <div className="space-y-6" role="region" aria-label="Lista de publicaciones">
+          <h2 className="text-2xl font-bold">
+            {searchQuery ? `Resultados de búsqueda (${filteredPosts.length})` : "Publicaciones Recientes"}
+          </h2>
+          
+          {filteredPosts.length === 0 ? (
+            searchQuery ? (
+              <Card className="shadow-soft border-none">
+                <CardContent className="text-center py-12">
                   <p className="text-muted-foreground">
-                    No hay publicaciones aún. ¡Sé el primero en compartir!
+                    No se encontraron publicaciones que coincidan con "{searchQuery}"
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              posts.map((post) => (
-                <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none">
+              <Card className="shadow-soft border-none">
+                <CardContent className="text-center py-12">
+                  <p className="text-muted-foreground">
+                    Aún no hay publicaciones. ¡Sé el primero en compartir!
+                  </p>
+                </CardContent>
+              </Card>
+            )
+          ) : (
+            <div className="space-y-6">
+              {filteredPosts.map((post) => (
+                <Card key={post.id} className="shadow-soft border-none hover:shadow-medium transition-shadow" role="article" aria-label={`Publicación: ${post.title}`}>
                   <CardHeader>
-                    <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
-                      {post.category}
-                    </Badge>
-                    <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-2">
-                      <span>Por {post.authorName}</span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        {new Date(post.createdAt).toLocaleDateString('es-ES', { 
-                          year: 'numeric', 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })}
+                    <div className="flex items-center gap-2 mb-2">
+                      <Badge className={getCategoryColor(post.category)} role="status" aria-label={`Categoría: ${post.category}`}>
+                        {post.category}
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-xl mb-2">
+                      <h3>{post.title}</h3>
+                    </CardTitle>
+                    <CardDescription className="flex items-center gap-4 text-sm">
+                      <span aria-label={`Autor: ${post.authorName}`}>Por {post.authorName}</span>
+                      <span className="flex items-center gap-1" aria-label={`Fecha de publicación: ${new Date(post.createdAt).toLocaleDateString("es-ES", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}`}>
+                        <Calendar className="h-4 w-4" aria-hidden="true" />
+                        <time dateTime={post.createdAt}>
+                          {new Date(post.createdAt).toLocaleDateString("es-ES", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </time>
                       </span>
                     </CardDescription>
                   </CardHeader>
+                  
                   <CardContent>
                     <p className="text-muted-foreground line-clamp-3">
                       {post.content}
                     </p>
                   </CardContent>
+
                   <CardFooter>
-                    <Link to={`/post/${post.id}`} className="w-full">
-                      <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
-                        Leer Más
-                        <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                    <Link to={`/post/${post.id}`} className="w-full" aria-label={`Leer más sobre ${post.title}`}>
+                      <Button variant="outline" className="w-full group">
+                        Leer más
+                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </Button>
                     </Link>
                   </CardFooter>
                 </Card>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
