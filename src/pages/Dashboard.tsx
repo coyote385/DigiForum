@@ -17,6 +17,7 @@ const Dashboard = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isCreating, setIsCreating] = useState(false);
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   
@@ -42,19 +43,26 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    if (searchQuery.trim() === "") {
-      setFilteredPosts(posts);
-    } else {
+    let filtered = posts;
+
+    // Filter by category
+    if (selectedCategory !== "all") {
+      filtered = filtered.filter(post => post.category === selectedCategory);
+    }
+
+    // Filter by search query
+    if (searchQuery.trim() !== "") {
       const query = searchQuery.toLowerCase();
-      const filtered = posts.filter(post => 
+      filtered = filtered.filter(post => 
         post.title.toLowerCase().includes(query) ||
         post.content.toLowerCase().includes(query) ||
         post.category.toLowerCase().includes(query) ||
         post.authorName.toLowerCase().includes(query)
       );
-      setFilteredPosts(filtered);
     }
-  }, [searchQuery, posts]);
+
+    setFilteredPosts(filtered);
+  }, [searchQuery, selectedCategory, posts]);
 
   const handleLogout = () => {
     logout();
@@ -123,18 +131,89 @@ const Dashboard = () => {
           </p>
         </div>
 
-        {/* Search Section */}
-        <div className="mb-6">
-          <Label htmlFor="search-posts" className="sr-only">Buscar publicaciones</Label>
-          <Input
-            id="search-posts"
-            type="search"
-            placeholder="Buscar por título, contenido, categoría o autor..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="max-w-2xl"
-            aria-label="Buscar publicaciones en el foro"
-          />
+        {/* Search and Filter Section */}
+        <div className="mb-6 space-y-4">
+          <div>
+            <Label htmlFor="search-posts" className="sr-only">Buscar publicaciones</Label>
+            <Input
+              id="search-posts"
+              type="search"
+              placeholder="Buscar por título, contenido, categoría o autor..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="max-w-2xl"
+              aria-label="Buscar publicaciones en el foro"
+            />
+          </div>
+
+          <div className="space-y-2" role="group" aria-label="Filtrar por categoría">
+            <Label className="text-sm font-medium">Filtrar por categoría</Label>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={selectedCategory === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("all")}
+                aria-pressed={selectedCategory === "all"}
+                aria-label="Mostrar todas las categorías"
+              >
+                Todas
+              </Button>
+              <Button
+                variant={selectedCategory === "Experiencias personales" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Experiencias personales")}
+                aria-pressed={selectedCategory === "Experiencias personales"}
+                className={selectedCategory === "Experiencias personales" ? "" : "border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/20"}
+              >
+                Experiencias personales
+              </Button>
+              <Button
+                variant={selectedCategory === "Preguntas y respuestas" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Preguntas y respuestas")}
+                aria-pressed={selectedCategory === "Preguntas y respuestas"}
+                className={selectedCategory === "Preguntas y respuestas" ? "" : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/20"}
+              >
+                Preguntas y respuestas
+              </Button>
+              <Button
+                variant={selectedCategory === "Recursos útiles" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Recursos útiles")}
+                aria-pressed={selectedCategory === "Recursos útiles"}
+                className={selectedCategory === "Recursos útiles" ? "" : "border-green-200 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/20"}
+              >
+                Recursos útiles
+              </Button>
+              <Button
+                variant={selectedCategory === "Apoyo emocional" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Apoyo emocional")}
+                aria-pressed={selectedCategory === "Apoyo emocional"}
+                className={selectedCategory === "Apoyo emocional" ? "" : "border-pink-200 text-pink-700 hover:bg-pink-50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/20"}
+              >
+                Apoyo emocional
+              </Button>
+              <Button
+                variant={selectedCategory === "Tecnología y prótesis" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Tecnología y prótesis")}
+                aria-pressed={selectedCategory === "Tecnología y prótesis"}
+                className={selectedCategory === "Tecnología y prótesis" ? "" : "border-orange-200 text-orange-700 hover:bg-orange-50 dark:border-orange-800 dark:text-orange-300 dark:hover:bg-orange-900/20"}
+              >
+                Tecnología y prótesis
+              </Button>
+              <Button
+                variant={selectedCategory === "Otros" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Otros")}
+                aria-pressed={selectedCategory === "Otros"}
+                className={selectedCategory === "Otros" ? "" : "border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"}
+              >
+                Otros
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Create Post Section */}
@@ -225,7 +304,9 @@ const Dashboard = () => {
         {/* Posts List */}
         <div className="space-y-6" role="region" aria-label="Lista de publicaciones">
           <h2 className="text-2xl font-bold">
-            {searchQuery ? `Resultados de búsqueda (${filteredPosts.length})` : "Publicaciones Recientes"}
+            {searchQuery || selectedCategory !== "all" 
+              ? `Resultados ${selectedCategory !== "all" ? `- ${selectedCategory}` : ""} (${filteredPosts.length})` 
+              : "Publicaciones Recientes"}
           </h2>
           
           {filteredPosts.length === 0 ? (
