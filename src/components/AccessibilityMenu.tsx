@@ -86,25 +86,23 @@ export const AccessibilityMenu = () => {
     toast.success(settings.highContrast ? "Modo normal activado" : "Alto contraste activado");
   };
 
+  const handleTextSelection = () => {
+    const selectedText = window.getSelection()?.toString().trim();
+    if (selectedText && selectedText.length > 0) {
+      speakText(selectedText);
+    }
+  };
+
   const toggleReadAloud = () => {
     const newState = !settings.readAloud;
     updateSettings({ readAloud: newState });
     
     if (newState) {
       toast.success("Lectura en voz alta activada. Selecciona texto para escucharlo.");
-      document.addEventListener("mouseup", handleTextSelection);
     } else {
       toast.success("Lectura en voz alta desactivada");
-      document.removeEventListener("mouseup", handleTextSelection);
       window.speechSynthesis.cancel();
       setIsReading(false);
-    }
-  };
-
-  const handleTextSelection = () => {
-    const selectedText = window.getSelection()?.toString().trim();
-    if (selectedText && selectedText.length > 0 && settings.readAloud) {
-      speakText(selectedText);
     }
   };
 
@@ -129,11 +127,17 @@ export const AccessibilityMenu = () => {
   };
 
   useEffect(() => {
+    if (settings.readAloud) {
+      document.addEventListener("mouseup", handleTextSelection);
+    } else {
+      document.removeEventListener("mouseup", handleTextSelection);
+    }
+
     return () => {
       document.removeEventListener("mouseup", handleTextSelection);
       window.speechSynthesis.cancel();
     };
-  }, []);
+  }, [settings.readAloud]);
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
