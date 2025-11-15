@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Navbar from "@/components/Navbar";
 import { Heart, Users, MessageCircle, ArrowRight } from "lucide-react";
 import { getPosts, Post, initializeStorage } from "@/lib/storage";
+import heroImage from "@/assets/hero-image.png";
 
 const Home = () => {
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
@@ -36,25 +38,34 @@ const Home = () => {
       {/* Hero Section */}
       <section className="gradient-hero py-20 text-white" role="banner">
         <div className="container-custom">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="mb-6 text-4xl font-bold sm:text-5xl lg:text-6xl">
-              Aquí tu historia tiene voz
-            </h1>
-            <p className="mb-8 text-xl sm:text-2xl opacity-95">
-              Conecta, comparte y crece con otros que entienden tu camino
-            </p>
-            <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <Link to="/auth?mode=register">
-                <Button size="lg" variant="secondary" className="w-full sm:w-auto text-lg" aria-label="Crear una cuenta nueva">
-                  Crear Cuenta
-                  <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-                </Button>
-              </Link>
-              <Link to="/auth?mode=login">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg bg-white/10 hover:bg-white/20 text-white border-white/30" aria-label="Iniciar sesión">
-                  Iniciar Sesión
-                </Button>
-              </Link>
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="text-center lg:text-left">
+              <h1 className="mb-6 text-4xl font-bold sm:text-5xl lg:text-6xl">
+                Aquí tu historia tiene voz
+              </h1>
+              <p className="mb-8 text-xl sm:text-2xl opacity-95">
+                Conecta, comparte y crece con otros que entienden tu camino
+              </p>
+              <div className="flex flex-col gap-4 sm:flex-row lg:justify-start sm:justify-center">
+                <Link to="/auth?mode=register">
+                  <Button size="lg" variant="secondary" className="w-full sm:w-auto text-lg" aria-label="Crear una cuenta nueva">
+                    Crear Cuenta
+                    <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                  </Button>
+                </Link>
+                <Link to="/auth?mode=login">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg bg-white/10 hover:bg-white/20 text-white border-white/30" aria-label="Iniciar sesión">
+                    Iniciar Sesión
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <div className="flex justify-center lg:justify-end">
+              <img 
+                src={heroImage} 
+                alt="Comunidad unida - Personas conectadas compartiendo experiencias" 
+                className="w-full max-w-md lg:max-w-lg rounded-lg"
+              />
             </div>
           </div>
         </div>
@@ -110,37 +121,47 @@ const Home = () => {
           <h2 id="recent-posts-heading" className="mb-8 text-3xl font-bold text-center">
             Publicaciones Recientes
           </h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-            {recentPosts.map((post) => (
-              <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none">
-                <CardHeader>
-                  <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
-                    {post.category}
-                  </Badge>
-                  <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
-                  <CardDescription>
-                    Por {post.authorName} · {new Date(post.createdAt).toLocaleDateString('es-ES', { 
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground line-clamp-3">
-                    {post.content.substring(0, 120)}...
-                  </p>
-                </CardContent>
-                <CardFooter>
-                  <Link to="/auth?mode=login" className="w-full">
-                    <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
-                      Leer Más
-                      <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                </CardFooter>
-              </Card>
-            ))}
+          <div className="mb-8">
+            <Carousel className="w-full max-w-5xl mx-auto">
+              <CarouselContent>
+                {recentPosts.map((post) => (
+                  <CarouselItem key={post.id} className="md:basis-1/2 lg:basis-1/3">
+                    <div className="p-2">
+                      <Card className="shadow-medium hover:shadow-elevated transition-smooth border-none">
+                        <CardHeader>
+                          <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
+                            {post.category}
+                          </Badge>
+                          <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
+                          <CardDescription>
+                            Por {post.authorName} · {new Date(post.createdAt).toLocaleDateString('es-ES', { 
+                              year: 'numeric', 
+                              month: 'long', 
+                              day: 'numeric' 
+                            })}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-muted-foreground line-clamp-3">
+                            {post.content.substring(0, 120)}...
+                          </p>
+                        </CardContent>
+                        <CardFooter>
+                          <Link to="/auth?mode=login" className="w-full">
+                            <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
+                              Leer Más
+                              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                            </Button>
+                          </Link>
+                        </CardFooter>
+                      </Card>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
           </div>
           <div className="text-center">
             <Link to="/auth?mode=register">
