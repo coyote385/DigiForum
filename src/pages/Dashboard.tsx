@@ -7,8 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
-import { PenSquare, ArrowRight, Calendar } from "lucide-react";
+import { PenSquare, ArrowRight, Calendar, Info } from "lucide-react";
 import { getPosts, addPost, Post, getCurrentUser, logout } from "@/lib/storage";
 import { toast } from "sonner";
 
@@ -18,6 +19,7 @@ const Dashboard = () => {
   const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   
@@ -124,11 +126,78 @@ const Dashboard = () => {
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
       <main className="container-custom py-8" role="main">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
-          <p className="text-muted-foreground">
-            Bienvenido/a de nuevo, {currentUser?.fullName}
-          </p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
+            <p className="text-muted-foreground">
+              Bienvenido/a de nuevo, {currentUser?.fullName}
+            </p>
+          </div>
+          <Dialog open={rulesOpen} onOpenChange={setRulesOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" aria-label="Ver normas del foro">
+                <Info className="h-4 w-4 mr-2" />
+                Normas del Foro
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Normas del Foro</DialogTitle>
+                <DialogDescription>
+                  Por favor, lee y respeta estas normas para mantener un ambiente respetuoso y constructivo.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <h3 className="font-semibold mb-2">1. Respeto y cortesía</h3>
+                  <p className="text-muted-foreground">
+                    Trata a todos los miembros con respeto. No se tolerarán insultos, acoso, discriminación o cualquier forma de comportamiento ofensivo.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">2. Contenido apropiado</h3>
+                  <p className="text-muted-foreground">
+                    Publica contenido relevante y apropiado. No compartas material ofensivo, ilegal, spam o publicidad no autorizada.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">3. Categorías correctas</h3>
+                  <p className="text-muted-foreground">
+                    Asegúrate de publicar en la categoría correcta para facilitar la navegación y búsqueda de información.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">4. Privacidad</h3>
+                  <p className="text-muted-foreground">
+                    No compartas información personal tuya o de otros sin consentimiento. Respeta la privacidad de todos los miembros.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">5. Propiedad intelectual</h3>
+                  <p className="text-muted-foreground">
+                    Respeta los derechos de autor. Si compartes contenido de terceros, asegúrate de dar el crédito apropiado.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">6. Uso del lenguaje</h3>
+                  <p className="text-muted-foreground">
+                    Escribe de forma clara y comprensible. Evita el uso excesivo de mayúsculas, que se considera gritar.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">7. Moderación</h3>
+                  <p className="text-muted-foreground">
+                    Los moderadores tienen la autoridad para editar, mover o eliminar contenido que viole estas normas. Las decisiones de moderación son finales.
+                  </p>
+                </div>
+                <div className="pt-4 border-t">
+                  <p className="text-muted-foreground italic">
+                    El incumplimiento de estas normas puede resultar en advertencias, suspensiones temporales o expulsión permanente del foro.
+                  </p>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Search and Filter Section */}
