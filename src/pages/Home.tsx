@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import { Heart, Users, MessageCircle, ArrowRight } from "lucide-react";
 import { getPosts, Post, initializeStorage } from "@/lib/storage";
@@ -162,10 +163,74 @@ const Home = () => {
               <strong>Extremidades Conectadas</strong> es un espacio seguro creado para personas que viven con 
               ausencia de extremidades. Aquí encontrarás apoyo, comprensión y recursos valiosos.
             </p>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-muted-foreground mb-6">
               Nuestra misión es construir una comunidad donde cada persona pueda compartir su historia, 
               aprender de otros y encontrar el apoyo que necesita en cada etapa de su camino.
             </p>
+            
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="lg" variant="default">
+                  Conocer al Equipo
+                  <Users className="ml-2 h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl">Nuestro Equipo</DialogTitle>
+                  <DialogDescription>
+                    Conoce a las personas detrás de Extremidades Conectadas
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="grid gap-6 md:grid-cols-3 mt-4">
+                  <Card className="shadow-soft">
+                    <CardHeader className="text-center">
+                      <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Users className="h-10 w-10 text-primary" />
+                      </div>
+                      <CardTitle>Nombre Miembro 1</CardTitle>
+                      <CardDescription>Rol / Posición</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <p className="text-sm text-muted-foreground">
+                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="shadow-soft">
+                    <CardHeader className="text-center">
+                      <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-secondary/10 flex items-center justify-center">
+                        <Users className="h-10 w-10 text-secondary" />
+                      </div>
+                      <CardTitle>Nombre Miembro 2</CardTitle>
+                      <CardDescription>Rol / Posición</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <p className="text-sm text-muted-foreground">
+                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="shadow-soft">
+                    <CardHeader className="text-center">
+                      <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-accent/10 flex items-center justify-center">
+                        <Users className="h-10 w-10 text-accent-foreground" />
+                      </div>
+                      <CardTitle>Nombre Miembro 3</CardTitle>
+                      <CardDescription>Rol / Posición</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                      <p className="text-sm text-muted-foreground">
+                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </section>
