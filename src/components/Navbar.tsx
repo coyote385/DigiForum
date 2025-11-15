@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Users, LogOut, User, Home, MessageSquare } from "lucide-react";
+import { LogOut, User, MessageSquare } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 interface NavbarProps {
   isAuthenticated: boolean;
@@ -23,11 +24,10 @@ const Navbar = ({ isAuthenticated, onLogout }: NavbarProps) => {
         <div className="flex h-16 items-center justify-between">
           <Link 
             to="/" 
-            className="flex items-center gap-2 text-xl font-bold text-primary hover:opacity-80 transition-smooth"
+            className="flex items-center hover:opacity-80 transition-smooth"
             aria-label="Ir a la página de inicio"
           >
-            <Users className="h-6 w-6" aria-hidden="true" />
-            <span className="text-foreground">Extremidades Conectadas</span>
+            <img src={logo} alt="DIFO - Digiforum" className="h-12 w-auto" />
           </Link>
 
           <div className="flex items-center gap-4">
