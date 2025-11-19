@@ -30,6 +30,21 @@ export interface Comment {
   createdAt: string;
 }
 
+// Nuevas interfaces para likes y guardados
+export interface PostLike {
+  id: string;
+  postId: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface SavedPost {
+  id: string;
+  postId: string;
+  userId: string;
+  createdAt: string;
+}
+
 // Inicialización de datos de ejemplo
 export const initializeStorage = () => {
   if (!localStorage.getItem("users")) {
@@ -145,6 +160,14 @@ export const initializeStorage = () => {
     ];
     localStorage.setItem("comments", JSON.stringify(sampleComments));
   }
+
+  // Inicializar likes y guardados vacíos
+  if (!localStorage.getItem("postLikes")) {
+    localStorage.setItem("postLikes", JSON.stringify([]));
+  }
+  if (!localStorage.getItem("savedPosts")) {
+    localStorage.setItem("savedPosts", JSON.stringify([]));
+  }
 };
 
 // Funciones para gestionar usuarios
@@ -211,4 +234,96 @@ export const addComment = (comment: Comment) => {
   const comments = getComments();
   comments.push(comment);
   localStorage.setItem("comments", JSON.stringify(comments));
+};
+
+// ========== FUNCIONES PARA LIKES ==========
+
+export const getPostLikes = (): PostLike[] => {
+  const likes = localStorage.getItem("postLikes");
+  return likes ? JSON.parse(likes) : [];
+};
+
+export const togglePostLike = (postId: string, userId: string): { liked: boolean; totalLikes: number } => {
+  const likes = getPostLikes();
+  const existingLikeIndex = likes.findIndex(
+    like => like.postId === postId && like.userId === userId
+  );
+
+  if (existingLikeIndex !== -1) {
+    // Quitar like
+    likes.splice(existingLikeIndex, 1);
+    localStorage.setItem("postLikes", JSON.stringify(likes));
+    const totalLikes = likes.filter(like => like.postId === postId).length;
+    return { liked: false, totalLikes };
+  } else {
+    // Agregar like
+    const newLike: PostLike = {
+      id: `like_${Date.now()}_${Math.random()}`,
+      postId,
+      userId,
+      createdAt: new Date().toISOString(),
+    };
+    likes.push(newLike);
+    localStorage.setItem("postLikes", JSON.stringify(likes));
+    const totalLikes = likes.filter(like => like.postId === postId).length;
+    return { liked: true, totalLikes };
+  }
+};
+
+export const getPostLikesCount = (postId: string): number => {
+  const likes = getPostLikes();
+  return likes.filter(like => like.postId === postId).length;
+};
+
+export const hasUserLikedPost = (postId: string, userId: string): boolean => {
+  const likes = getPostLikes();
+  return likes.some(like => like.postId === postId && like.userId === userId);
+};
+
+// ========== FUNCIONES PARA GUARDAR PUBLICACIONES ==========
+
+export const getSavedPosts = (): SavedPost[] => {
+  const saved = localStorage.getItem("savedPosts");
+  return saved ? JSON.parse(saved) : [];
+};
+
+export const toggleSavedPost = (postId: string, userId: string): { saved: boolean } => {
+  const savedPosts = getSavedPosts();
+  const existingSaveIndex = savedPosts.findIndex(
+    save => save.postId === postId && save.userId === userId
+  );
+
+  if (existingSaveIndex !== -1) {
+    // Quitar guardado
+    savedPosts.splice(existingSaveIndex, 1);
+    localStorage.setItem("savedPosts", JSON.stringify(savedPosts));
+    return { saved: false };
+  } else {
+    // Guardar publicación
+    const newSave: SavedPost = {
+      id: `save_${Date.now()}_${Math.random()}`,
+      postId,
+      userId,
+      createdAt: new Date().toISOString(),
+    };
+    savedPosts.push(newSave);
+    localStorage.setItem("savedPosts", JSON.stringify(savedPosts));
+    return { saved: true };
+  }
+};
+
+export const hasUserSavedPost = (postId: string, userId: string): boolean => {
+  const savedPosts = getSavedPosts();
+  return savedPosts.some(save => save.postId === postId && save.userId === userId);
+};
+
+export const getUserSavedPosts = (userId: string): Post[] => {
+  const savedPosts = getSavedPosts();
+  const posts = getPosts();
+  
+  const userSavedPostIds = savedPosts
+    .filter(save => save.userId === userId)
+    .map(save => save.postId);
+  
+  return posts.filter(post => userSavedPostIds.includes(post.id));
 };

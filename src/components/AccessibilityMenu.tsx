@@ -86,13 +86,6 @@ export const AccessibilityMenu = () => {
     toast.success(settings.highContrast ? "Modo normal activado" : "Alto contraste activado");
   };
 
-  const handleTextSelection = () => {
-    const selectedText = window.getSelection()?.toString().trim();
-    if (selectedText && selectedText.length > 0) {
-      speakText(selectedText);
-    }
-  };
-
   const toggleReadAloud = () => {
     const newState = !settings.readAloud;
     updateSettings({ readAloud: newState });
@@ -127,6 +120,13 @@ export const AccessibilityMenu = () => {
   };
 
   useEffect(() => {
+    const handleTextSelection = () => {
+      const selectedText = window.getSelection()?.toString().trim();
+      if (selectedText && selectedText.length > 0) {
+        speakText(selectedText);
+      }
+    };
+
     if (settings.readAloud) {
       document.addEventListener("mouseup", handleTextSelection);
     } else {

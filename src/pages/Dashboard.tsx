@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import { PenSquare, ArrowRight, Calendar, Info } from "lucide-react";
-import { getPosts, addPost, Post, getCurrentUser, logout } from "@/lib/storage";
+import { getPosts, addPost, Post, getCurrentUser, logout, togglePostLike, hasUserLikedPost, getPostLikesCount, toggleSavedPost, hasUserSavedPost } from "@/lib/storage";
 import { toast } from "sonner";
 
 const Dashboard = () => {
@@ -434,7 +434,36 @@ const Dashboard = () => {
                     </p>
                   </CardContent>
 
-                  <CardFooter>
+                  <CardFooter className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+
+                      {/* LIKE BUTTON */}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          togglePostLike(post.id, currentUser?.id);
+                          loadPosts();
+                        }}
+                        className="flex items-center gap-1"
+                        >
+                          {hasUserLikedPost(post.id, currentUser?.id)? "❤️" : "🤍" }
+                          {getPostLikesCount(post.id)}
+                        </Button>
+
+                        {/*SAVE BUTTON */}
+                        <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          toggleSavedPost(post.id, currentUser?.id);
+                          loadPosts();
+                        }}
+                        className="flex items-center gap-1"
+                        >
+                          {hasUserSavedPost(post.id, currentUser?.id)? "📌 Guardado" : "📌 Guardar"}
+                        </Button>
+                    </div>
                     <Link to={`/post/${post.id}`} className="w-full" aria-label={`Leer más sobre ${post.title}`}>
                       <Button variant="outline" className="w-full group">
                         Leer más

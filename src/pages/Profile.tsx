@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import Navbar from "@/components/Navbar";
-import { User, Calendar, Edit2, Save, X, FileText, CalendarIcon } from "lucide-react";
-import { getCurrentUser, getPostsByAuthor, logout, getUsers, Post } from "@/lib/storage";
+import { User, Calendar, Edit2, Save, X, FileText, CalendarIcon, Bookmark } from "lucide-react";
+import { getCurrentUser, getPostsByAuthor, logout, getUsers, Post, getUserSavedPosts } from "@/lib/storage";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editAmputationType, setEditAmputationType] = useState("");
@@ -45,6 +47,10 @@ const Profile = () => {
     
     const posts = getPostsByAuthor(user.id);
     setUserPosts(posts);
+    
+    // Cargar publicaciones guardadas
+    const saved = getUserSavedPosts(user.id);
+    setSavedPosts(saved);
   }, [navigate]);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,6 +145,60 @@ const Profile = () => {
       "Otros": "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
     };
     return colors[category] || colors["Otros"];
+  };
+
+  const renderPostsList = (posts: Post[], emptyMessage: string) => {
+    if (posts.length === 0) {
+      return (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground mb-4">{emptyMessage}</p>
+          <Link to="/dashboard">
+            <Button aria-label="Ir al foro">
+              Ir al Foro
+            </Button>
+          </Link>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        {posts.map((post, index) => (
+          <div key={post.id}>
+            {index > 0 && <Separator className="my-4" />}
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
+                    {post.category}
+                  </Badge>
+                  <h3 className="font-semibold text-lg mt-2">{post.title}</h3>
+                  <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                    <User className="h-3 w-3" aria-hidden="true" />
+                    {post.authorName}
+                    <span className="mx-1">•</span>
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                    {new Date(post.createdAt).toLocaleDateString('es-ES', { 
+                      year: 'numeric', 
+                      month: 'short', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                  <p className="text-muted-foreground mt-2 line-clamp-2">
+                    {post.content}
+                  </p>
+                </div>
+                <Link to={`/post/${post.id}`}>
+                  <Button variant="outline" size="sm" aria-label={`Ver publicación: ${post.title}`}>
+                    Ver
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   };
 
   if (!currentUser) {
@@ -275,9 +335,9 @@ const Profile = () => {
                         selected={editDateOfBirth}
                         onSelect={setEditDateOfBirth}
                         disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
+                        date > new Date() || date < new Date("1900-01-01")
                         }
-                        captionLayout="dropdown-buttons"
+                        captionLayout="dropdown"   // ✔ Selector mes/año funcionando
                         fromYear={1900}
                         toYear={new Date().getFullYear()}
                         initialFocus
@@ -380,70 +440,45 @@ const Profile = () => {
                     </p>
                     <p className="font-medium">{userPosts.length}</p>
                   </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
+                      <Bookmark className="h-4 w-4" aria-hidden="true" />
+                      Guardadas
+                    </p>
+                    <p className="font-medium">{savedPosts.length}</p>
+                  </div>
                 </div>
               </>
             )}
           </CardContent>
         </Card>
 
-        {/* User Posts */}
+        {/* Posts Tabs */}
         <Card className="shadow-medium border-none">
           <CardHeader>
-            <CardTitle>Mis Publicaciones</CardTitle>
-            <CardDescription>
-              {userPosts.length === 0 
-                ? "Aún no has creado publicaciones" 
-                : `Has compartido ${userPosts.length} ${userPosts.length === 1 ? 'publicación' : 'publicaciones'}`
-              }
-            </CardDescription>
+            <CardTitle>Publicaciones</CardTitle>
           </CardHeader>
           <CardContent>
-            {userPosts.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground mb-4">
-                  Comparte tu primera historia con la comunidad
-                </p>
-                <Link to="/dashboard">
-                  <Button aria-label="Ir al foro para crear publicación">
-                    Crear Publicación
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {userPosts.map((post, index) => (
-                  <div key={post.id}>
-                    {index > 0 && <Separator className="my-4" />}
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
-                            {post.category}
-                          </Badge>
-                          <h3 className="font-semibold text-lg mt-2">{post.title}</h3>
-                          <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                            <Calendar className="h-3 w-3" aria-hidden="true" />
-                            {new Date(post.createdAt).toLocaleDateString('es-ES', { 
-                              year: 'numeric', 
-                              month: 'short', 
-                              day: 'numeric' 
-                            })}
-                          </p>
-                          <p className="text-muted-foreground mt-2 line-clamp-2">
-                            {post.content}
-                          </p>
-                        </div>
-                        <Link to={`/post/${post.id}`}>
-                          <Button variant="outline" size="sm" aria-label={`Ver publicación: ${post.title}`}>
-                            Ver
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <Tabs defaultValue="my-posts" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="my-posts" className="flex items-center gap-2">
+                  <FileText className="h-4 w-4" />
+                  Mis Publicaciones ({userPosts.length})
+                </TabsTrigger>
+                <TabsTrigger value="saved-posts" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  Guardadas ({savedPosts.length})
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="my-posts">
+                {renderPostsList(userPosts, "Comparte tu primera historia con la comunidad")}
+              </TabsContent>
+              
+              <TabsContent value="saved-posts">
+                {renderPostsList(savedPosts, "Aún no has guardado ninguna publicación")}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </main>

@@ -8,7 +8,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Navbar from "@/components/Navbar";
 import { Heart, Users, MessageCircle, ArrowRight } from "lucide-react";
 import { getPosts, Post, initializeStorage } from "@/lib/storage";
-import heroImage from "@/assets/hero-image.png";
+import heroImage from "@/assets/GrupoForo.png";
 
 const Home = () => {
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
@@ -41,10 +41,10 @@ const Home = () => {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="text-center lg:text-left">
               <h1 className="mb-6 text-4xl font-bold sm:text-5xl lg:text-6xl">
-                Aquí tu historia tiene voz
+              Cada historia deja huella
               </h1>
               <p className="mb-8 text-xl sm:text-2xl opacity-95">
-                Conecta, comparte y crece con otros que entienden tu camino
+              Explora, Comparte y Construye un espacio digital sin barreras
               </p>
               <div className="flex flex-col gap-4 sm:flex-row lg:justify-start sm:justify-center">
                 <Link to="/auth?mode=register">
@@ -72,17 +72,17 @@ const Home = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-muted/30" aria-labelledby="features-heading">
+      <section className="py-12 sm:py-16 bg-muted/30 px-4" aria-labelledby="features-heading">
         <div className="container-custom">
           <h2 id="features-heading" className="sr-only">Características de nuestra comunidad</h2>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <Heart className="h-12 w-12 text-primary mb-4" aria-hidden="true" />
-                <CardTitle>Apoyo Mutuo</CardTitle>
+                <Heart className="h-10 w-10 sm:h-12 sm:w-12 text-primary mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Apoyo Mutuo</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Una comunidad empática donde cada experiencia suma y cada voz importa.
                 </p>
               </CardContent>
@@ -90,11 +90,11 @@ const Home = () => {
 
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <Users className="h-12 w-12 text-secondary mb-4" aria-hidden="true" />
-                <CardTitle>Conexión Real</CardTitle>
+                <Users className="h-10 w-10 sm:h-12 sm:w-12 text-secondary mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Conexión Real</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Comparte con personas que realmente comprenden tu situación y desafíos.
                 </p>
               </CardContent>
@@ -102,11 +102,11 @@ const Home = () => {
 
             <Card className="shadow-soft border-none">
               <CardHeader>
-                <MessageCircle className="h-12 w-12 text-accent-foreground mb-4" aria-hidden="true" />
-                <CardTitle>Intercambio de Recursos</CardTitle>
+                <MessageCircle className="h-10 w-10 sm:h-12 sm:w-12 text-accent-foreground mb-3 sm:mb-4" aria-hidden="true" />
+                <CardTitle className="text-lg sm:text-xl">Intercambio de Recursos</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Accede a información, consejos y recursos compartidos por la comunidad.
                 </p>
               </CardContent>
@@ -115,7 +115,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Recent Posts Section */}
+       {/* Recent Posts Section */}
       <section className="py-16" aria-labelledby="recent-posts-heading">
         <div className="container-custom">
           <h2 id="recent-posts-heading" className="mb-8 text-3xl font-bold text-center">
@@ -181,14 +181,15 @@ const Home = () => {
               Sobre Nosotros
             </h2>
             <p className="text-lg text-muted-foreground mb-4">
-              <strong>Extremidades Conectadas</strong> es un espacio seguro creado para personas que viven con 
-              ausencia de extremidades. Aquí encontrarás apoyo, comprensión y recursos valiosos.
+              En <strong>DigiForum</strong>, creemos que cada historia merece ser escuchada.
+              Este es un espacio seguro y empático creado para personas que viven con la ausencia de extremidades,
+              donde encontrarás comprensión, apoyo y recursos que realmente marcan la diferencia.
             </p>
             <p className="text-lg text-muted-foreground mb-6">
-              Nuestra misión es construir una comunidad donde cada persona pueda compartir su historia, 
-              aprender de otros y encontrar el apoyo que necesita en cada etapa de su camino.
+              Nuestra misión es construir una comunidad donde compartir experiencias sea una fuente de fuerza y esperanza. 
+              Aquí podrás aprender, conectar y avanzar junto a quienes entienden tu camino.
             </p>
-            
+
             <Dialog>
               <DialogTrigger asChild>
                 <Button size="lg" variant="default">
@@ -200,7 +201,7 @@ const Home = () => {
                 <DialogHeader>
                   <DialogTitle className="text-2xl">Nuestro Equipo</DialogTitle>
                   <DialogDescription>
-                    Conoce a las personas detrás de Extremidades Conectadas
+                    Conoce a las personas detrás de DigiForum
                   </DialogDescription>
                 </DialogHeader>
                 
@@ -210,12 +211,13 @@ const Home = () => {
                       <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
                         <Users className="h-10 w-10 text-primary" />
                       </div>
-                      <CardTitle>Nombre Miembro 1</CardTitle>
-                      <CardDescription>Rol / Posición</CardDescription>
+                      <CardTitle>Marcelo Diaz</CardTitle>
+                      <CardDescription>Project Manager / Diseñador UI/UX</CardDescription>
                     </CardHeader>
                     <CardContent className="text-center">
                       <p className="text-sm text-muted-foreground">
-                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                        Responsable de coordinar la planificación y el avance general del proyecto, asegurando una comunicación efectiva entre los miembros del equipo y el cumplimiento de los objetivos establecidos. Como Diseñador UI/UX, se encarga de la experiencia visual, la usabilidad y la maquetación conceptual del sistema. 
+                        Su contribución incluye la creación de prototipos, el diseño de estructuras visuales, la elaboración de wireframes y la validación de la experiencia de usuario, garantizando que DigiForum sea una plataforma intuitiva, moderna y fácil de usar.
                       </p>
                     </CardContent>
                   </Card>
@@ -225,12 +227,13 @@ const Home = () => {
                       <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-secondary/10 flex items-center justify-center">
                         <Users className="h-10 w-10 text-secondary" />
                       </div>
-                      <CardTitle>Nombre Miembro 2</CardTitle>
-                      <CardDescription>Rol / Posición</CardDescription>
+                      <CardTitle>Jonathan Mendez</CardTitle>
+                      <CardDescription>Desarrollador Full Stack / Ingeniero de Sistemas</CardDescription>
                     </CardHeader>
                     <CardContent className="text-center">
                       <p className="text-sm text-muted-foreground">
-                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                        Miembro encargado del desarrollo técnico integral del proyecto. Su labor incluye la implementación de interfaces, la programación del backend, el diseño y gestión de la base de datos, así como la realización de pruebas técnicas e integraciones esenciales. 
+                        Además, lidera el despliegue general del sistema DigiForum, transformando los prototipos y requerimientos en un producto funcional, estable y completamente operativo.
                       </p>
                     </CardContent>
                   </Card>
@@ -240,12 +243,13 @@ const Home = () => {
                       <div className="mx-auto mb-4 h-20 w-20 rounded-full bg-accent/10 flex items-center justify-center">
                         <Users className="h-10 w-10 text-accent-foreground" />
                       </div>
-                      <CardTitle>Nombre Miembro 3</CardTitle>
-                      <CardDescription>Rol / Posición</CardDescription>
+                      <CardTitle>Juan Esteban Rojas</CardTitle>
+                      <CardDescription>UX Researcher / UX Analyst</CardDescription>
                     </CardHeader>
                     <CardContent className="text-center">
                       <p className="text-sm text-muted-foreground">
-                        Breve descripción sobre el miembro del equipo y su contribución al proyecto.
+                        Encargado de investigar, analizar y comprender de forma profunda las necesidades, comportamientos y expectativas de los usuarios finales. Realiza evaluaciones de usabilidad, entrevistas y análisis de interacción, proporcionando información basada en evidencia que orienta decisiones clave de diseño y funcionalidad. 
+                        Su contribución garantiza que DigiForum se desarrolle centrado en el usuario y responda adecuadamente a sus necesidades reales.
                       </p>
                     </CardContent>
                   </Card>
@@ -257,13 +261,13 @@ const Home = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-8 bg-nav-footer" role="contentinfo">
+      <footer className="border-t py-6 sm:py-8 bg-nav-footer px-4" role="contentinfo">
         <div className="container-custom">
           <div className="text-center text-muted-foreground">
-            <p className="mb-2">
-              © 2024 Extremidades Conectadas. Un espacio de apoyo y conexión.
+            <p className="mb-2 text-sm sm:text-base">
+              © {new Date().getFullYear()} DigiForum - Tu comunidad digital. Un espacio de apoyo y conexión.
             </p>
-            <p className="text-sm">
+            <p className="text-xs sm:text-sm">
               Hecho con{" "}
               <Heart className="inline h-4 w-4 text-destructive" aria-label="amor" />{" "}
               para nuestra comunidad
