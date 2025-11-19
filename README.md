@@ -2,16 +2,27 @@
 
 # DigiForum — Comunidad Digital Segura
 
-**DigiForum** es una aplicación web diseñada como foro educativo y de orientación para navegar de forma segura en el entorno digital.  
+**DigiForum** es una plataforma digital diseñada para promover la inclusión social, el acompañamiento emocional y la interacción comunitaria entre personas con amputaciones.
+El proyecto integra principios de accesibilidad, diseño centrado en el usuario y buenas prácticas de desarrollo web moderno. 
+Su propósito es ofrecer un espacio donde los usuarios puedan compartir experiencias, buscar orientación y fortalecer habilidades para navegar el mundo digital de forma responsable.
 
 ---
 
 ## Project info
+## What technologies are used for this project?
 
+This project is built with:
+
+- **React + Vite** — Fast, modular, and optimized frontend development
+- **TypeScript** — Strong typing for more reliable and maintainable code
+- **Tailwind CSS** — Modern, responsive, and utility-based styling
+- **shadcn/ui** — Accessible and reusable UI components
+- **Lucide Icons** — Clean and lightweight icon library
+- **LocalStorage** — Client-side persistence for user session and app data
+  
 ## How can I edit this code?
 
 There are several ways of editing your application.
-
 
 **Use your preferred IDE**
 
@@ -45,19 +56,20 @@ npm run dev
 - Make your changes and commit the changes.
 
 **Use GitHub Codespaces**
-
 - Navigate to the main page of your repository.
 - Click on the "Code" button (green button) near the top right.
 - Select the "Codespaces" tab.
 - Click on "New codespace" to launch a new Codespace environment.
 - Edit files directly within the Codespace and commit and push your changes once you're done.
 
-## What technologies are used for this project?
+**Deploy**
+El proyecto está desplegado en Netlify:
+Demo en vivo: https://digiforum.netlify.app
 
-This project is built with:
+**Autor**
+Jonathan Mendez
+Marcelo Diaz
+Juan Esteban Rojas
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+**Licencia**
+MIT License – libre para usar, modificar y aprender.
