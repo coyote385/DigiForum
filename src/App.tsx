@@ -10,6 +10,7 @@ import PostDetail from "./pages/PostDetail";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
+import { AccessibilityMenu } from "./components/AccessibilityMenu";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <AccessibilityMenu />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

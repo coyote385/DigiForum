@@ -7,14 +7,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
-import { PenSquare, ArrowRight, Calendar } from "lucide-react";
-import { getPosts, addPost, Post, getCurrentUser, logout } from "@/lib/storage";
+import { PenSquare, ArrowRight, Calendar, Info } from "lucide-react";
+import { getPosts, addPost, Post, getCurrentUser, logout, togglePostLike, hasUserLikedPost, getPostLikesCount, toggleSavedPost, hasUserSavedPost } from "@/lib/storage";
 import { toast } from "sonner";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   
@@ -36,7 +41,30 @@ const Dashboard = () => {
   const loadPosts = () => {
     const allPosts = getPosts();
     setPosts(allPosts);
+    setFilteredPosts(allPosts);
   };
+
+  useEffect(() => {
+    let filtered = posts;
+
+    // Filter by category
+    if (selectedCategory !== "all") {
+      filtered = filtered.filter(post => post.category === selectedCategory);
+    }
+
+    // Filter by search query
+    if (searchQuery.trim() !== "") {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(post => 
+        post.title.toLowerCase().includes(query) ||
+        post.content.toLowerCase().includes(query) ||
+        post.category.toLowerCase().includes(query) ||
+        post.authorName.toLowerCase().includes(query)
+      );
+    }
+
+    setFilteredPosts(filtered);
+  }, [searchQuery, selectedCategory, posts]);
 
   const handleLogout = () => {
     logout();
@@ -97,16 +125,168 @@ const Dashboard = () => {
     <div className="min-h-screen">
       <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
-      <main className="container-custom py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
-          <p className="text-muted-foreground">
-            Bienvenido/a de nuevo, {currentUser?.fullName}
-          </p>
+      <main className="container-custom py-8" role="main">
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Foro de la Comunidad</h1>
+            <p className="text-muted-foreground">
+              Bienvenido/a de nuevo, {currentUser?.fullName}
+            </p>
+          </div>
+          <Dialog open={rulesOpen} onOpenChange={setRulesOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" aria-label="Ver normas del foro">
+                <Info className="h-4 w-4 mr-2" />
+                Normas del Foro
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Normas del Foro</DialogTitle>
+                <DialogDescription>
+                  Por favor, lee y respeta estas normas para mantener un ambiente respetuoso y constructivo.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <h3 className="font-semibold mb-2">1. Respeto y cortesía</h3>
+                  <p className="text-muted-foreground">
+                    Trata a todos los miembros con respeto. No se tolerarán insultos, acoso, discriminación o cualquier forma de comportamiento ofensivo.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">2. Contenido apropiado</h3>
+                  <p className="text-muted-foreground">
+                    Publica contenido relevante y apropiado. No compartas material ofensivo, ilegal, spam o publicidad no autorizada.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">3. Categorías correctas</h3>
+                  <p className="text-muted-foreground">
+                    Asegúrate de publicar en la categoría correcta para facilitar la navegación y búsqueda de información.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">4. Privacidad</h3>
+                  <p className="text-muted-foreground">
+                    No compartas información personal tuya o de otros sin consentimiento. Respeta la privacidad de todos los miembros.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">5. Propiedad intelectual</h3>
+                  <p className="text-muted-foreground">
+                    Respeta los derechos de autor. Si compartes contenido de terceros, asegúrate de dar el crédito apropiado.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">6. Uso del lenguaje</h3>
+                  <p className="text-muted-foreground">
+                    Escribe de forma clara y comprensible. Evita el uso excesivo de mayúsculas, que se considera gritar.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2">7. Moderación</h3>
+                  <p className="text-muted-foreground">
+                    Los moderadores tienen la autoridad para editar, mover o eliminar contenido que viole estas normas. Las decisiones de moderación son finales.
+                  </p>
+                </div>
+                <div className="pt-4 border-t">
+                  <p className="text-muted-foreground italic">
+                    El incumplimiento de estas normas puede resultar en advertencias, suspensiones temporales o expulsión permanente del foro.
+                  </p>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Search and Filter Section */}
+        <div className="mb-6 space-y-4">
+          <div>
+            <Label htmlFor="search-posts" className="sr-only">Buscar publicaciones</Label>
+            <Input
+              id="search-posts"
+              type="search"
+              placeholder="Buscar por título, contenido, categoría o autor..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="max-w-2xl"
+              aria-label="Buscar publicaciones en el foro"
+            />
+          </div>
+
+          <div className="space-y-2" role="group" aria-label="Filtrar por categoría">
+            <Label className="text-sm font-medium">Filtrar por categoría</Label>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={selectedCategory === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("all")}
+                aria-pressed={selectedCategory === "all"}
+                aria-label="Mostrar todas las categorías"
+              >
+                Todas
+              </Button>
+              <Button
+                variant={selectedCategory === "Experiencias personales" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Experiencias personales")}
+                aria-pressed={selectedCategory === "Experiencias personales"}
+                className={selectedCategory === "Experiencias personales" ? "" : "border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/20"}
+              >
+                Experiencias personales
+              </Button>
+              <Button
+                variant={selectedCategory === "Preguntas y respuestas" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Preguntas y respuestas")}
+                aria-pressed={selectedCategory === "Preguntas y respuestas"}
+                className={selectedCategory === "Preguntas y respuestas" ? "" : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/20"}
+              >
+                Preguntas y respuestas
+              </Button>
+              <Button
+                variant={selectedCategory === "Recursos útiles" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Recursos útiles")}
+                aria-pressed={selectedCategory === "Recursos útiles"}
+                className={selectedCategory === "Recursos útiles" ? "" : "border-green-200 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/20"}
+              >
+                Recursos útiles
+              </Button>
+              <Button
+                variant={selectedCategory === "Apoyo emocional" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Apoyo emocional")}
+                aria-pressed={selectedCategory === "Apoyo emocional"}
+                className={selectedCategory === "Apoyo emocional" ? "" : "border-pink-200 text-pink-700 hover:bg-pink-50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/20"}
+              >
+                Apoyo emocional
+              </Button>
+              <Button
+                variant={selectedCategory === "Tecnología y prótesis" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Tecnología y prótesis")}
+                aria-pressed={selectedCategory === "Tecnología y prótesis"}
+                className={selectedCategory === "Tecnología y prótesis" ? "" : "border-orange-200 text-orange-700 hover:bg-orange-50 dark:border-orange-800 dark:text-orange-300 dark:hover:bg-orange-900/20"}
+              >
+                Tecnología y prótesis
+              </Button>
+              <Button
+                variant={selectedCategory === "Otros" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("Otros")}
+                aria-pressed={selectedCategory === "Otros"}
+                className={selectedCategory === "Otros" ? "" : "border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"}
+              >
+                Otros
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Create Post Section */}
-        <Card className="mb-8 shadow-medium border-none">
+        <Card className="mb-8 shadow-medium border-none" role="region" aria-label="Crear nueva publicación">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
@@ -191,55 +371,110 @@ const Dashboard = () => {
         </Card>
 
         {/* Posts List */}
-        <div>
-          <h2 className="text-2xl font-bold mb-6">Todas las Publicaciones</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.length === 0 ? (
-              <Card className="md:col-span-2 lg:col-span-3 shadow-soft border-none">
-                <CardContent className="py-12 text-center">
+        <div className="space-y-6" role="region" aria-label="Lista de publicaciones">
+          <h2 className="text-2xl font-bold">
+            {searchQuery || selectedCategory !== "all" 
+              ? `Resultados ${selectedCategory !== "all" ? `- ${selectedCategory}` : ""} (${filteredPosts.length})` 
+              : "Publicaciones Recientes"}
+          </h2>
+          
+          {filteredPosts.length === 0 ? (
+            searchQuery ? (
+              <Card className="shadow-soft border-none">
+                <CardContent className="text-center py-12">
                   <p className="text-muted-foreground">
-                    No hay publicaciones aún. ¡Sé el primero en compartir!
+                    No se encontraron publicaciones que coincidan con "{searchQuery}"
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              posts.map((post) => (
-                <Card key={post.id} className="shadow-medium hover:shadow-elevated transition-smooth border-none">
+              <Card className="shadow-soft border-none">
+                <CardContent className="text-center py-12">
+                  <p className="text-muted-foreground">
+                    Aún no hay publicaciones. ¡Sé el primero en compartir!
+                  </p>
+                </CardContent>
+              </Card>
+            )
+          ) : (
+            <div className="space-y-6">
+              {filteredPosts.map((post) => (
+                <Card key={post.id} className="shadow-soft border-none hover:shadow-medium transition-shadow" role="article" aria-label={`Publicación: ${post.title}`}>
                   <CardHeader>
-                    <Badge className={getCategoryColor(post.category)} aria-label={`Categoría: ${post.category}`}>
-                      {post.category}
-                    </Badge>
-                    <CardTitle className="mt-3 line-clamp-2">{post.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-2">
-                      <span>Por {post.authorName}</span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        {new Date(post.createdAt).toLocaleDateString('es-ES', { 
-                          year: 'numeric', 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })}
+                    <div className="flex items-center gap-2 mb-2">
+                      <Badge className={getCategoryColor(post.category)} role="status" aria-label={`Categoría: ${post.category}`}>
+                        {post.category}
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-xl mb-2">
+                      <h3>{post.title}</h3>
+                    </CardTitle>
+                    <CardDescription className="flex items-center gap-4 text-sm">
+                      <span aria-label={`Autor: ${post.authorName}`}>Por {post.authorName}</span>
+                      <span className="flex items-center gap-1" aria-label={`Fecha de publicación: ${new Date(post.createdAt).toLocaleDateString("es-ES", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}`}>
+                        <Calendar className="h-4 w-4" aria-hidden="true" />
+                        <time dateTime={post.createdAt}>
+                          {new Date(post.createdAt).toLocaleDateString("es-ES", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </time>
                       </span>
                     </CardDescription>
                   </CardHeader>
+                  
                   <CardContent>
                     <p className="text-muted-foreground line-clamp-3">
                       {post.content}
                     </p>
                   </CardContent>
-                  <CardFooter>
-                    <Link to={`/post/${post.id}`} className="w-full">
-                      <Button variant="ghost" className="w-full" aria-label={`Leer más sobre ${post.title}`}>
-                        Leer Más
-                        <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+
+                  <CardFooter className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+
+                      {/* LIKE BUTTON */}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          togglePostLike(post.id, currentUser?.id);
+                          loadPosts();
+                        }}
+                        className="flex items-center gap-1"
+                        >
+                          {hasUserLikedPost(post.id, currentUser?.id)? "❤️" : "🤍" }
+                          {getPostLikesCount(post.id)}
+                        </Button>
+
+                        {/*SAVE BUTTON */}
+                        <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          toggleSavedPost(post.id, currentUser?.id);
+                          loadPosts();
+                        }}
+                        className="flex items-center gap-1"
+                        >
+                          {hasUserSavedPost(post.id, currentUser?.id)? "📌 Guardado" : "📌 Guardar"}
+                        </Button>
+                    </div>
+                    <Link to={`/post/${post.id}`} className="w-full" aria-label={`Leer más sobre ${post.title}`}>
+                      <Button variant="outline" className="w-full group">
+                        Leer más
+                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </Button>
                     </Link>
                   </CardFooter>
                 </Card>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
